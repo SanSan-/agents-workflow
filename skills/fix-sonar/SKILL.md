@@ -1,61 +1,61 @@
 ---
 name: fix-sonar
-description: Проверить проект в SonarQube, устранить замечания и дублирование, подтвердить покрытие и результат проверки качества. Применять при запросе на анализ или исправление замечаний и при обязательной проверке по правилам проекта.
+description: Analyze a project in SonarQube, resolve findings and duplication, and verify coverage and the quality gate. Use when the user asks for analysis or remediation, or when project rules require a SonarQube check.
 ---
 
-# Проверка проекта в SonarQube
+# Analyze a project in SonarQube
 
-## Область применения
+## Scope
 
-При проверке текущего состояния начни с нового анализа. Если пользователь просит только разобрать готовый отчёт, укажи его охват и ограничения. Результат прошлого запуска относится к проверенной тогда редакции.
+Start with a fresh analysis when assessing the current state. If the user only asks for a review of an existing report, describe its scope and limitations. An earlier run covers only the revision it analyzed.
 
-Определи область работы по запросу и правилам проекта. Пользователь может указать модуль, каталог, файл, замечание, уровень важности, отчёт или команду. При отсутствии ограничений проверь весь проект. Различай область исправлений и область итоговой проверки. По результату одного модуля нельзя судить обо всём проекте.
+Determine the scope from the request and the project rules. The user may specify a module, directory, file, issue, severity, report, or command. If the scope is unrestricted, check the whole project. Distinguish the scope of fixes from that of final verification. A module result alone cannot establish the status of the project.
 
-## Подготовка
+## Preparation
 
-1. Прочитай [общие правила работы](../../instructions/agent-workflow.md), [правила безопасности](../../instructions/data-safety.md) и инструкцию целевого проекта. Если проект использует OpenSpec, сверь действующие требования и связанное изменение.
-2. Определи ключ проекта, адрес сервера, ветку или запрос на слияние, рабочий каталог, команду анализа, отчёт покрытия и обязательные критерии качества по конфигурации проекта. Для Python соблюдай [профиль Python](../../instructions/python-common.md#проверка-sonarqube). Не переноси настройки между проектами.
-3. Проверь разрешение на сборку, запуск тестов и передачу результатов выбранному серверу. Используй принятый в проекте способ передачи учётных данных. Не выводи секреты и не помещай их в команды, отчёты или файлы репозитория. При недостающих настройках укажи, какая проверка недоступна.
+1. Read the [agent workflow](../../instructions/agent-workflow.md), [data safety rules](../../instructions/data-safety.md), and target project instructions. If the project uses OpenSpec, check the current requirements and related change.
+2. Use project configuration to identify the project key, server URL, branch or pull request, working directory, analysis command, coverage report, and required quality criteria. For Python, follow the [Python profile](../../instructions/python-common.md#sonarqube-analysis). Keep settings specific to their project.
+3. Verify permission to build, test, and send results to the selected server. Use the project's approved credential mechanism. Keep secrets out of output, commands, reports, and repository files. If configuration is missing, identify the checks that cannot run.
 
-## Цикл проверки
+## Analysis cycle
 
-### 1. Запусти тесты и анализ
+### 1. Run tests and analysis
 
-Сформируй свежий отчёт покрытия, запусти сканер и проверь код завершения каждого этапа. При ошибке сборки или тестов установи причину, устрани её в пределах задачи и повтори проверку. Не отключай тесты ради успешного анализа.
+Generate a fresh coverage report, run the scanner, and check the exit code at each stage. If the build or tests fail, determine why, address the cause within scope, and repeat the check. Keep tests enabled.
 
-Для проекта с Maven Wrapper, настроенными SonarQube и JaCoCo пример полного запуска из корня в Windows PowerShell 5.1 выглядит так.
+For a project with Maven Wrapper, SonarQube, and JaCoCo configured, the following example runs the full build from the project root in Windows PowerShell 5.1.
 
 ```powershell
 .\mvnw.cmd --% -f pom.xml clean install sonar:sonar
 ```
 
-В этом варианте тесты и анализ выполняются в одной сборке Maven. Проверь, что сканер импортировал отчёт JaCoCo именно этой сборки. Для промежуточной проверки допускается `install sonar:sonar` без `clean`, если проект допускает такой запуск и свежесть отчёта подтверждена. Не добавляй `-DskipTests=true`.
+This example runs tests and analysis in the same Maven build. Verify that the scanner imported the JaCoCo report from this build. For an intermediate check, you may run `install sonar:sonar` without `clean` if project rules allow it and you have verified that the report is current. Do not add `-DskipTests=true`.
 
-### 2. Дождись обработки на сервере
+### 2. Wait for server processing
 
-Возьми идентификатор задачи вычислительного движка SonarQube (Compute Engine, CE) из вывода сканера или файла `report-task.txt` этого запуска. Путь к файлу определяет конфигурация сканера. Дождись конечного статуса задачи.
+Obtain the SonarQube Compute Engine (CE) task ID from the scanner output or the current run's `report-task.txt`. The scanner configuration determines the file location. Wait for the task to reach a terminal status.
 
-- При `SUCCESS` сверь идентификатор анализа и область проверки с запрошенными.
-- При `FAILED` или `CANCELED` выясни причину. До успешной обработки результат проверки остаётся неподтверждённым.
+- On `SUCCESS`, verify that the analysis ID and scope match the request.
+- On `FAILED` or `CANCELED`, investigate the cause. The result remains unverified until processing succeeds.
 
-### 3. Проверь результаты
+### 3. Check the results
 
-После успешной обработки проверь статус шлюза качества (Quality Gate), открытые замечания, влияние на безопасность, дублирование и покрытие. Для запросов используй интерфейс установленной версии SonarQube и учитывай все страницы результатов. Сверяй один проект и одну ветку. Если другой запуск сменил текущий результат, проверь, какие сведения по-прежнему относятся к нужному анализу.
+After processing succeeds, check the quality gate, open issues, security impact, duplication, and coverage. Use the interface supported by the installed SonarQube version and review all result pages. Keep the project and branch consistent across requests. If another run has replaced the current result, verify which data still belongs to the requested analysis.
 
-- Для списка замечаний используй `api/issues/search`. Если сервер поддерживает фильтр `impactSoftwareQualities=SECURITY`, отдельно проверь с ним все нерешённые замечания. Показатель `security_hotspots` не заменяет эту проверку.
-- Для метрик используй `api/measures/component` или `api/measures/component_tree`. Проверь `bugs`, `vulnerabilities`, `code_smells`, `violations`, `duplicated_lines`, `duplicated_blocks`, `duplicated_lines_density` и покрытие. Когда это предусмотрено проектом, отдельно проверь новый код.
-- Если данных нет или они расходятся с интерфейсом сервера, сверь анализ, фильтры, права и полноту ответа. Недоступную метрику не приравнивай к нулю. Доступ к базе данных или инфраструктуре требует отдельного основания и разрешения.
+- Use `api/issues/search` for issues. If the server supports `impactSoftwareQualities=SECURITY`, use it in a separate query for all unresolved security issues. The `security_hotspots` metric cannot establish that result.
+- Use `api/measures/component` or `api/measures/component_tree` for metrics. Check `bugs`, `vulnerabilities`, `code_smells`, `violations`, `duplicated_lines`, `duplicated_blocks`, `duplicated_lines_density`, and coverage. Check new code separately when the project requires it.
+- If data is missing or disagrees with the server UI, verify the analysis, filters, permissions, and completeness of the response. Never interpret an unavailable metric as zero. Database and infrastructure access require separate justification and authorization.
 
-### 4. Исправь замечания и повтори проверку
+### 4. Fix issues and repeat
 
-Если поручено исправление, прочитай правило, текущую реализацию и связанные тесты. Для дублирования сначала найди конкретные файлы и блоки. Выделяй общую логику, только если сохраняются границы ответственности. Соблюдай требования проекта к структуре кода и производительности. Не ослабляй проверки, пороги или правила безопасности. Не расширяй исключения анализатора ради успешного результата. Не меняй статусы замечаний через API или базу данных.
+When authorized to fix issues, read the rule, current implementation, and related tests. For duplication, identify the exact files and blocks first. Extract shared logic only if it preserves responsibility boundaries. Respect the project's architecture and performance requirements. Do not weaken checks, thresholds, or safety rules, broaden exclusions to pass the analysis, or change issue statuses through the API or database.
 
-Проверь изменённое поведение и соседние сценарии. После каждой группы исправлений повтори цикл с первого шага. Если исправление выходит за границы задачи или может нарушить контракт, укажи причину и оставь вопрос открытым.
+Verify the changed behavior and adjacent scenarios. After each group of fixes, repeat the cycle from step 1. If a fix falls outside the task or could break a contract, explain why and leave the issue open.
 
-## Критерии завершения
+## Completion criteria
 
-Выполни полную итоговую проверку по правилам проекта. В примере с Maven это повторный запуск `clean install sonar:sonar` с результатом `BUILD SUCCESS`. Для подтверждения результата нужны успешный запуск сканера, статус CE `SUCCESS`, шлюз качества `OK`, импорт свежего покрытия и выполнение согласованного порога.
+Perform the full final check required by the project. In the Maven example, rerun `clean install sonar:sonar` and confirm `BUILD SUCCESS`. Verification requires scanner success, CE status `SUCCESS`, quality gate `OK`, import of a fresh coverage report, and coverage at or above the agreed threshold.
 
-Если требуется устранить все замечания и дублирование, подтверди нулевые значения для открытых замечаний, в том числе `SECURITY`, всех перечисленных счётчиков дефектов и дублирования, включая долю дублированных строк. Для Python обязательные условия задаёт [профиль Python](../../instructions/python-common.md#проверка-sonarqube).
+When asked to eliminate all findings and duplication, confirm zero open issues, including `SECURITY`, and zero values for all listed defect and duplication counts and the percentage of duplicated lines. For Python, follow the mandatory conditions in the [Python profile](../../instructions/python-common.md#sonarqube-analysis).
 
-Сохраняй команды, идентификаторы и статусы задач, исходные и итоговые метрики, охват тестов, исправленные замечания и ограничения по [правилам хранения результатов](../../instructions/project-documentation.md#технические-результаты-проверок). В ответе кратко укажи изменённые файлы, выполненные проверки, итоговые показатели и оставшиеся ограничения.
+Keep commands, task IDs and statuses, baseline and final metrics, the scope of testing, issues resolved, and limitations under the [verification evidence rules](../../instructions/project-documentation.md#technical-verification-results). Briefly report the changed files, checks performed, final metrics, and remaining limitations.

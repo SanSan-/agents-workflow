@@ -5,7 +5,7 @@
 # Obsidian
 .obsidian
 
-# Локальные параметры и результаты анализа
+# Local settings and analysis output
 .env
 .env.*
 !.env.example

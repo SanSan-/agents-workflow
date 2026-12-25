@@ -1,131 +1,145 @@
-# Проектная документация и спецификации
+# Project documentation and specifications
 
-## Назначение и область применения
+## Purpose and scope
 
-Эти инструкции задают содержание и сопровождение проектных документов, спецификаций, архитектурных решений и доказательств. Прочитай их полностью до зависимых действий при работе с проектной документацией, требованиями, критериями приёмки или архитектурными решениями. В проекте с OpenSpec они обязательны перед работой по проекту, включая изменения кода, причинную диагностику и проверки: установленные причины, исправления и предметные выводы синхронизируются в ходе работы.
+These instructions cover how to write and maintain project documents, specifications, architecture decisions, and supporting evidence. Read them in full before working on documentation, requirements, acceptance criteria, or architecture decisions. In an OpenSpec project, read them before starting any project work, including code changes, root cause analysis, and verification. Keep confirmed causes, fixes, and findings about the project up to date as you work.
 
-Общие правила языка, качества русского текста, кодировки и границ правок находятся в [основных инструкциях](../AGENTS.md). План, очередь, причинная диагностика и общие проверки — в [рабочем процессе](agent-workflow.md), выбор источников и сводки — в [управлении контекстом](context-management.md), безопасность — в [инструкциях безопасности](data-safety.md). Конкретные проектные маршруты, места хранения, команды и критерии выбирай по проекту; эти инструкции не требуют внедрять OpenSpec в проект, который его не использует.
+The [main instructions](../AGENTS.md) cover language, writing quality, encoding, and the scope of edits. The [agent workflow](agent-workflow.md) covers planning, the task queue, root cause analysis, and general checks. See [context management](context-management.md) for source selection and summaries, and [data safety](data-safety.md) for safety rules. Follow the project's own procedures, storage locations, commands, and criteria. Projects that do not use OpenSpec need not adopt it.
 
-## Главное правило спецификаций
+## What belongs in a specification
 
-Спецификация проекта описывает сам проект: назначение, пользователей, наблюдаемое поведение, интерфейсы, ограничения, границы ответственности, принятые архитектурные решения и критерии приёмки. Проектные правила разработки и эксплуатации сохраняю, когда они задают конкретные ограничения этого проекта. Общие методики написания требований, EARS/FSM, организации документации и работы агента сами по себе не становятся требованиями проекта; их место — общие инструкции, навыки или профильные источники. Имя проекта или единичный проектный пример не превращают универсальную методику в требование проекта. Формат описания может выражать реальное требование, но не создаёт отдельного требования о самом формате. Запись архитектурного решения (Architecture Decision Record, ADR) обосновывает существенный архитектурный выбор проекта; выбор способа документирования или описание общего рабочего процесса для этого недостаточны. Удаляя постороннюю методику, сохраняю действующие контракты и ограничения безопасности проекта.
+Describe the project itself. Cover its purpose, users, observable behavior, interfaces, constraints, division of responsibilities, accepted architecture decisions, and acceptance criteria. Keep development and operational rules that impose specific constraints on this project.
 
-## Продуктовое изменение и жизненный цикл
+General guidance on writing requirements, using the Easy Approach to Requirements Syntax (EARS) or finite-state machines (FSMs), organizing documents, and working with agents belongs in shared instructions, skills, or specialist references. Naming the project or giving one project-specific example does not turn general guidance into a project requirement. A notation can express a requirement without making the notation itself mandatory.
 
-Для продуктового изменения укажи потребность пользователя, сценарий, ограничения и наблюдаемый критерий приёмки — продуктовую часть жизненного цикла (PDLC). Свяжи требование, проектное решение, реализацию, проверки и сведения о выпуске — жизненный цикл разработки ПО (SDLC). Масштаб процесса соответствует задаче; изменение документации не означает выпуск приложения.
+An architecture decision record (ADR) justifies a significant architectural choice for the project. A documentation convention or general workflow alone does not warrant an ADR. Preserve existing contracts and security constraints when removing unrelated guidance.
 
-**Проверочный пример.** Изменение документа уточняет уже действующий контракт. Агент проверяет его связи с решением и доказательством, не создавая сведения о выпуске приложения ради редакторской правки.
+## Product changes and lifecycle
 
-## Требования и конкретные примеры
+For each product change, describe the user need, scenario, constraints, and observable acceptance criterion as part of the product development lifecycle (PDLC). Link the requirement to the design decision, implementation, verification, and release information throughout the software development lifecycle (SDLC). Keep the process proportionate to the task. A documentation edit alone does not constitute an application release.
 
-Применяй описание требований через конкретные примеры (Specification by Example): цель, ответственный участник или система, существенные исходные условия, событие при его наличии и наблюдаемый результат. Подбирай компактные примеры, различающие успешный случай, применимые границы, исключения и альтернативные трактовки.
+**Example.** A document clarifies an existing contract. Check its links to the decision and supporting evidence. Do not create a release entry for the edit.
 
-Числа, единицы, порядок, настройки, идентичность и время указывай, если они меняют результат; значимое условие не прячь в тестовом помощнике или значении по умолчанию. Пример явно указывает значимое значение либо точный версионированный источник; несущественные технические поля могут оставаться в подготовительном коде. Сжатие объяснения не сокращает обязательные входы, случаи, проверки или слои приёмки.
+## Requirements and concrete examples
 
-При неоднозначном граничном примере ищи основание в действующем контракте и рабочем коде по разрешённому проектному маршруту. Отсутствующее продуктовое решение сохрани как вопрос, не выдумывай ожидаемый результат и продолжай независимую разрешённую работу.
+Use Specification by Example to describe the goal, responsible actor or system, relevant starting conditions, triggering event if any, and observable outcome. Choose concise examples that distinguish success, relevant boundaries, exceptions, and competing interpretations.
 
-Используй смысловые формы EARS (Easy Approach to Requirements Syntax, простой подход к синтаксису требований): постоянное правило; правило во время состояния; ответ на событие; включённая возможность; реакция на ошибку. В проекте с OpenSpec сохраняй его формат: `### Requirement:`, нормативное `SHALL` или `MUST`, отдельный `#### Scenario:` и `WHEN/THEN`, при необходимости `GIVEN`. Независимые правила разделяй; связанные последствия одного события сохраняй вместе. Эта методика помогает выражать реальный контракт; содержание проектной спецификации определяется [главным правилом спецификаций](#главное-правило-спецификаций).
+State numbers, units, ordering, settings, identities, and timing whenever they affect the result. Do not hide a significant condition in a test helper or default value. Give the actual value or cite its precise, versioned source. Incidental technical fields can remain in setup code. A shorter explanation must still cover every required input, case, check, and level of acceptance.
 
-| Вид правила | Русская форма |
+If a boundary case is ambiguous, consult the current contract and the code that handles it through the project's authorized channels. If a product decision is missing, record the open question. Avoid inventing an expected result and continue any independent work within scope.
+
+Use the EARS patterns below to express the contract. In OpenSpec, keep the `### Requirement:` heading, a normative `SHALL` or `MUST`, a separate `#### Scenario:` heading, and `WHEN/THEN` steps with `GIVEN` where needed. Separate independent rules and keep related consequences of one event together. Decide [what belongs in a specification](#what-belongs-in-a-specification) independently of the notation.
+
+| Rule | Example wording |
 |---|---|
-| Постоянное | «Система SHALL обеспечивать результат». |
-| Пока действует состояние — WHILE | «Пока выполняется условие, система SHALL обеспечивать результат». |
-| Ответ на событие — WHEN | «Когда происходит событие, система SHALL выполнить действие». |
-| Включённая возможность — WHERE | «Для конфигурации с включённой возможностью система SHALL обеспечивать результат». |
-| Нежелательная ситуация — IF/THEN | «Если возникает ошибочная ситуация, система SHALL выполнить предусмотренную реакцию». |
-| Состояние и событие вместе | «Пока выполняется условие, когда происходит событие, система SHALL выполнить действие». |
+| Ubiquitous | The system SHALL provide the result. |
+| State-driven | WHILE the condition holds, the system SHALL provide the result. |
+| Event-driven | WHEN the event occurs, the system SHALL perform the action. |
+| Optional feature | WHERE the feature is enabled, the system SHALL provide the result. |
+| Unwanted behavior | IF an error occurs, THEN the system SHALL respond as specified. |
+| Combined state and event | WHILE the condition holds, WHEN the event occurs, the system SHALL perform the action. |
 
-При совместном условии состояния и события явно выражай обе части. Состояние не подменяй одноразовым событием; включённую возможность не путай с необязательностью требования. Один смысловой вопрос может иметь несколько связанных результатов.
+State both conditions explicitly when a rule combines a state and an event. A continuing state differs from a one-time event. When an optional feature is enabled, its requirements still apply in full. One rule may have several related outcomes.
 
-**Проверочный пример.** Результат зависит от единицы времени и включённой настройки. Пример называет оба условия явно; значение по умолчанию в помощнике не заменяет эти условия.
+**Example.** The result depends on a time unit and an enabled setting. Name both conditions in the example, even if a test helper supplies default values.
 
-## Проверка смысловой дельты
+## Review changes in meaning
 
-При существенном изменении требования проверь смысловую дельту: расширение или сужение области, наблюдаемое поведение, связанные требования, примеры, проверки и архитектурные решения. Необходимые обновления и незакрытые связи сохраняй в существующей разрешённой задаче или доказательстве. Косметическая правка не является изменением поведения; отдельный реестр или новый инструмент сравнения не требуется.
+When a requirement changes materially, check whether its scope expands or narrows and how the change affects observable behavior, related requirements, examples, checks, and architecture decisions. Record necessary updates and unresolved links in the existing authorized task or evidence record. Cosmetic edits leave behavior unchanged. No separate register or new comparison tool is required.
 
-Перечитай описание без опоры на переписку и проверь понятность условий, результата и терминов. Независимые смысловые вопросы не объединяй ради уменьшения числа файлов; одно правило не дроби так, чтобы его требовалось восстанавливать из несвязанных фрагментов. В рамках задачи синхронизируй затронутые определения, примеры и ссылки, используя существующий словарь, действующую возможность и стабильные ID. В OpenSpec готовую возможность организуй по функции системы, задачи — в change, причины значимого выбора — в ADR. Книги и руководства служат основанием принятого правила; сама ссылка на них не делает весь источник дополнительным обязательным контекстом агента.
+Reread the text without relying on the conversation. Check that readers can understand the conditions, outcome, and terminology. Keep independent concerns separate even if combining them would reduce the file count. Keep each rule cohesive so readers can follow it without piecing together unrelated fragments. Within scope, update affected definitions, examples, and references together. Reuse the existing vocabulary, capability, and stable IDs. In OpenSpec, organize completed capabilities by system function, keep tasks in the change, and explain consequential choices in ADRs. A book or guide can support an accepted rule without becoming required reading in its entirety.
 
-Прежде чем обосновать изменение требования рекомендацией из литературы, [сопоставь её с проектом](agent-workflow.md#работа-с-литературой). Для сравнения достаточно вывода с основанием и способом проверки. Прежде чем переносить результат примера в требование или критерий приёмки, [проверь основание каждого ожидаемого значения](../skills/analyze-project-by-book/SKILL.md#check-each-conclusion). Если поручено оформить предложение, внеси подтверждённый пробел в существующий документ или очередь проекта. В OpenSpec используй соответствующее активное изменение без параллельных документов `PRD` и `PLAN`. До принятия предложения сохраняй действующие требования. В других проектах следуй их порядку согласования и структуре документов.
+Before using a recommendation from the literature to justify a requirement change, [check how it applies to the project](agent-workflow.md#working-with-literature). For a comparison, give the conclusion, supporting evidence, and a way to verify it. Before turning an example's outcome into a requirement or acceptance criterion, [check the basis for each expected value](../skills/analyze-project-by-book/SKILL.md#check-each-conclusion). If asked to prepare a proposal, record the confirmed gap in an existing project document or task queue. In OpenSpec, use the relevant active change and avoid parallel `PRD` and `PLAN` documents. Keep the current requirements in force until the proposal is accepted. Elsewhere, follow the project's approval process and document structure.
 
-В проектах с OpenSpec до правки требования сопоставь его с относящимися к нему открытыми изменениями, применимыми архитектурными решениями и действующей редакцией в `openspec/specs`, если она есть. Для нового требования (`ADDED`) проверь, не дублирует ли оно существующее правило и не противоречит ли ему.
+Before editing an OpenSpec requirement, compare it with related open changes, applicable architecture decisions, and the current version in `openspec/specs`, if present. For each `ADDED` requirement, check for duplication and conflicts with existing rules.
 
-Перед синхронизацией `MODIFIED` сравни полный текст требования в основной и предлагаемой редакциях. Даже при совпадении названий сценариев проверь условия, исключения, ожидаемые результаты и обязательные ссылки. Для каждого изменения поведения установи основание в поручении или принятом решении. Случайно пропущенную гарантию восстанови в пределах задачи. Проверь ссылки по месту их использования в открытом изменении и в основной спецификации. Если основание для выбора между несовместимыми редакциями неизвестно, оставь спорную часть открытой в связанной задаче. Дата правки файла сама по себе не определяет приоритет.
+Before synchronizing a `MODIFIED` requirement, compare the full text of the current and proposed versions. Even when scenario titles match, compare conditions, exceptions, expected outcomes, and mandatory references. Trace each behavioral change to the request or an accepted decision. Within the scope of the task, restore any guarantee omitted by mistake. Verify references where they appear in both the open change and the main specification. If two versions conflict and there is no basis for choosing between them, leave the issue open in the related task. A file's edit date alone does not determine precedence.
 
-## Прослеживаемость и проверка автомата
+## Traceability and state machine verification
 
-Для изменяемого поведения сохраняй цепочку `требование/сценарий → существующий владелец и рабочий вход → тест, селектор проверки или иной способ проверки → доказательство и статус`. Переиспользуй существующие ID и артефакты; [отдельную дублирующую очередь](agent-workflow.md#одна-активная-очередь) не создавай. Если проверки нет, укажи пробел и следующий шаг, не приписывая PASS.
+For each behavior change, maintain a trace from the requirement to the evidence.
 
-Спецификация описывает наблюдаемое правило на согласованном языке предметной области; техническая подготовка и вызовы кода автоматизации не подменяют проверяемую операцию. Для отказа проверяй предусмотренное отсутствие запрещённого эффекта, а не только код отказа. Проверка одного результата передаваемого объекта (Data Transfer Object, DTO) не доказывает всю цепочку исполнения. Для конечного автомата покажи начальное состояние, событие, разрешающие условия, переход или отказ, наблюдаемый эффект и запрещённый дополнительный эффект; повтор, устаревшее событие и смену владельца добавляй по применимости.
+`Requirement or scenario → existing owner and actual entry point → test, test selector, or other verification method → evidence and status`
 
-В проектной документации сохраняй связь требования с рабочим входом, сценарием и способом проверки. Полную цепочку с фактическими результатами веди только в [локальном доказательстве](#технические-результаты-проверок). Для него применима табличная форма:
+Reuse existing IDs and artifacts. Keep [one active queue](agent-workflow.md#one-active-queue). If a check is missing, identify the gap and the next step. Do not claim a pass.
 
-| Требование / сценарий | Владелец и рабочий вход | Проверка / селектор | Результат и граница |
+Describe the observable rule in the agreed domain language. Keep setup and automation calls distinct from the operation under test. On rejection, verify that prohibited effects did not occur, even when the error code is correct. Checking one data transfer object (DTO) alone cannot establish that the entire execution path works. For a finite-state machine, show the initial state, event, guard conditions, transition or rejection, observable effect, and any additional effect that must not occur. Cover retries, stale events, and changes of ownership where applicable.
+
+In project documentation, link the requirement to its actual entry point, scenario, and verification method. Keep the full trace with observed results only in [local evidence](#technical-verification-results). The following table is a suitable format for that local record.
+
+| Requirement or scenario | Owner and entry point | Check or selector | Result and scope |
 |---|---|---|---|
-| Стабильный ID или точная ссылка | Реальный файл / метод | Существующий тест или способ проверки документа | Ссылка на доказательство, дата, PASS/RED/NOT_RUN/partial и фактически проверенный слой |
+| Stable ID or precise link | Actual file or method | Existing test or document review method | Evidence link, date, status (PASS, RED, NOT_RUN, or partial), and layer actually verified |
 
-**Проверочный пример.** Событие не удовлетворяет разрешающему условию перехода. Проверка показывает исходное состояние, отказ и предусмотренное отсутствие побочного эффекта; применимый повтор события проверяется отдельно.
+**Example.** An event fails a transition guard. Verify that the system rejects the event, stays in the original state, and produces no prohibited side effect. Check repeated delivery separately if it applies.
 
-## Архитектурные решения
+## Architecture decisions
 
-Существенный архитектурный выбор принимай до реализации: границы и ответственность компонентов, взаимодействие, владение данными, модель исполнения или существенные ограничения системы. В ADR укажи статус, контекст, выбор, существенные альтернативы, последствия и условия пересмотра. Непринятый вариант остаётся предложением.
+Make significant architectural choices before implementation. These include component boundaries and responsibilities, interactions, data ownership, the execution model, and major system constraints. Record the status, context, decision, meaningful alternatives, consequences, and conditions for reconsideration in the ADR. A choice remains a proposal until accepted.
 
-Общий рабочий процесс, методика документирования, параметр, имя метода, версия зависимости, порядок команды, отдельное исправление или результат проверки не становятся самостоятельным архитектурным решением (ADR); их условия сохраняются у профильного владельца. В ADR не помещай ссылки на код, реализующие файлы, классы, методы, внутренние пути, конфигурации, скрипты, тесты, строки, коммиты, технические квитанции и фрагменты реализации; существующий код не служит обоснованием выбора. Ссылки на требования и другие архитектурные решения допустимы. Связь с реализацией и проверками хранится отдельно в спецификациях, примерах или доказательствах. Не назначай неизвестную дату выбора задним числом. Жизненный цикл принятого, заменяющего или отменённого решения применяется из [правил жизненного цикла ADR](#жизненный-цикл-adr).
+A general workflow, documentation method, parameter, method name, dependency version, command sequence, individual fix, or check result does not warrant a separate ADR on its own. Keep these details in the documents responsible for them. Exclude links to code, implementation files, classes, methods, internal paths, configurations, scripts, tests, line numbers, commits, execution records, and implementation snippets from ADRs. Do not use existing code to justify the choice. References to requirements and other architecture decisions are appropriate. Keep links to implementation and verification in specifications, examples, or evidence. Never invent a date for a past decision. Follow the [ADR lifecycle](#adr-lifecycle) for accepted, replacement, and cancelled decisions.
 
-**Проверочный пример.** Решение задаёт границу ответственности компонентов. ADR объясняет выбор, альтернативы и последствия; путь реализующего файла и способ проверки находятся в карте примеров, фактический результат — в локальном доказательстве, а неизвестная историческая дата остаётся неизвестной.
+**Example.** A decision defines where one component's responsibility ends and another's begins. The ADR explains the choice, alternatives, and consequences. The example mapping identifies the implementation file and verification method. Local evidence records the result. If the date of the original decision is unknown, leave it unknown.
 
-## Жизненный цикл ADR
+## ADR lifecycle
 
-В OpenSpec и другой проектной документации не переписываю и не удаляю принятое архитектурное решение ради изменения выбора. Заменяющий выбор оформляю новым ADR до реализации. Прежнее решение действует до принятия замены или отмены; после этого сохраняю запись с единственным статусом «отменён» (в англоязычной записи — `cancelled`). При замене старый ADR ссылается на новый, а новый — на старый. При отмене без замены указываю причину, без выдуманного нового ADR. Редакторские правки непринятого черновика не требуют нового ADR или истории отмен; не создаю историю редактирования инициирующей спецификации.
+In OpenSpec and other project documentation, preserve accepted decisions when the architectural choice changes. Do not rewrite or delete the original ADR. Record a replacement in a new ADR before implementation. The original decision remains in force until its replacement or cancellation is accepted. Then retain the original record with the single status `cancelled`.
 
-## Описательные и учебные тексты
+For a replacement, link the old and new ADRs to each other. For cancellation without replacement, state the reason without creating a fictitious successor. Editorial changes to an unaccepted draft require neither a new ADR nor a cancellation history. Do not create an edit history for the initial specification.
 
-- **Русская терминология в приоритете**: избегай сырых английских вставок в русской прозе, когда есть ясная русская формулировка. Правило действует не только на основной текст, но и на заголовки, подписи диаграмм, ячейки таблиц, служебные значения, описания маркеров и названия шаблонов ошибок. Английское название давай один раз в скобках при первом упоминании, если оно помогает связать текст с общепринятым термином. Пиши `фиктивный узел` или `фиктивная граница` для граничных узлов связного списка, `служебное значение` или `маркер` для значений-заполнителей, `служебный маркер уровня` для разделителей уровней при поиске в ширину (`Breadth-First Search`, `BFS`). Не используй смешанные заголовки вида `Неправильный <английский термин>`; переписывай их как естественную русскую фразу.
-- **Доменные термины**: стандартные русские термины вводи рано, если они делают идею узнаваемее. Например, в материалах про систему непересекающихся множеств (`Disjoint Set Union`, `DSU`) сначала связывай попарные связи с термином `компоненты связности`, а дальше используй короткое `компоненты` только там, где смысл уже закреплен.
-- **Повторный проход после черновика**: перечитай текст как читатель, который не знает папку, предметную область и локальные сокращения. Найди все сокращения, именованные техники и неочевидные термины при первом употреблении; объясни их до того, как текст начнет на них опираться. Если одного прохода мало, продолжай итерации, пока в статье не останется скрытых скачков.
-- **Локальное углубление**: если при повторном проходе обнаружены скрытые предпосылки, необъясненные техники или разрывы в логике, добавляй объяснение в соответствующий тематический раздел, а не в конец статьи. Связь между темами показывай через постановку задачи, неудачный наивный подход, инвариант, пример, границы применимости и вывод.
-- **Тон и переходы**: избегай механического, канцелярского и чрезмерно формального объяснения. Если предложение звучит как приклеенный ярлык, перепиши его как естественный переход или наблюдение. Не проговаривай связь фразами вроде `это преемственность между X и Y`, если ее можно показать ходом рассуждения.
-- **Без авторского каркаса**: не рассказывай читателю, что текст собирается объяснить, вместо самого объяснения. Не используй фразы `этот раздел должен`, `в этой статье описывается`, `ниже рассмотрим`, `здесь нужно раскрыть`, `по просьбе`, `в текущей папке это не основная тема` и похожие формулировки, обращенные к задаче или автору. Материал должен читаться как законченная учебная статья, а не как комментарий к запросу на генерацию.
+## Explanatory and instructional writing
 
-## Переносимость общих документов
+- **Use clear terminology.** Prefer familiar, precise wording in prose, headings, diagram captions, table cells, auxiliary values, marker descriptions, and names for error patterns. Give a standard technical name in parentheses on first use when it helps readers recognize the concept. Examples include a `dummy node` or `sentinel node` at the boundary of a linked list, a `sentinel value` or `marker` as a placeholder, and a `level marker` to separate levels in breadth-first search (BFS). Use natural headings that describe the specific mistake instead of labels such as `Wrong <technical term>`.
+- **Introduce domain terms early.** Use established terms when they make an idea easier to recognize. For example, when explaining disjoint set union (DSU), first show how pairs of linked elements form connected components. Shorten the name to `components` only once the meaning is clear.
+- **Reread the draft.** Assume the reader is unfamiliar with the directory, domain, and local abbreviations. Identify each abbreviation, named technique, and unfamiliar term at its first appearance. Explain it before relying on it. Repeat until readers can follow every step of the reasoning.
+- **Explain ideas where they arise.** Fill in missing assumptions, unexplained techniques, and gaps in reasoning in the relevant section. Avoid leaving these explanations until the end. Connect topics through the problem, a simple approach that fails, the invariant, an example, the limits of applicability, and the conclusion.
+- **Keep the tone natural.** Avoid mechanical or bureaucratic prose. Rewrite a sentence that reads like an inserted label as a natural transition or observation. Let the reasoning show the connection instead of announcing that `this establishes continuity between X and Y`.
+- **Address the reader directly.** Explain the subject without narrating the writing assignment. Avoid phrases such as `this section should`, `this article describes`, `we will look at this below`, `explain this here`, `as requested`, or `this is outside the main topic of the current folder`. The material should stand on its own as a finished article.
 
-В OpenSpec, README, RUNBOOK, ADR и другой общей документации не закрепляю личные пути разработчика, его рабочую копию и окружение как универсальные условия проекта. Использую относительные ссылки и определённые параметры. Реальные пути целевой системы, стандартные места установки и явно ограниченные локальные примеры сохраняю, когда они нужны для процедуры или контракта.
+## Portable documentation
 
-## История и даты
+Keep personal paths, individual checkouts, and developer environments out of universal project prerequisites in OpenSpec, README, RUNBOOK, ADRs, and other shared documents. Use relative links and clearly defined parameters. Preserve actual target paths, standard installation locations, and explicitly scoped local examples when a procedure or contract needs them.
 
-До первоначального выпуска описываю текущую исходную спецификацию, без выдуманных выпусков, версий и датированной истории редактирования. Не превращаю дату сессии или отказ от обсуждавшейся идеи в историю релизов. Подтверждённую историю выпущенного проекта, существенные даты инцидентов и проверок, даты источников и необходимые поля времени не удаляю по этому правилу.
+## History and dates
 
-## Инициализация и нумерация спецификации
+Before the first release, describe the current baseline specification. Avoid invented releases, versions, and dated accounts of draft revisions. Keep session dates and rejected ideas out of the release history. Preserve verified history for released projects, significant incident and verification dates, source dates, and required time fields.
 
-До первого запуска проекта при любом обновлении, удалении, объединении или переименовании проверяю всю структурную нумерацию начальной спецификации: все семейства требований, разделы и подразделы, списки каждого уровня, задачи, реестры решений и нумерованные документы. Внутри каждого самостоятельного счётчика нумерация непрерывна, с предусмотренного проектом начального значения; первый оставшийся номер не становится новым началом отсчёта. После удаления или объединения закрываю разрывы без пустых пунктов и устаревших псевдонимов; согласованно обновляю идентификаторы, имена файлов, подписи, ссылки, якоря и оба конца сокращённых диапазонов, включая входящие ссылки. Сохраняю смысл требований, сценарии, незавершённую работу и принятые архитектурные решения. Версии, порты, обозначения протоколов и номера внешних процедур не перенумеровываю как структурные счётчики. После запуска сохраняю стабильные идентификаторы и достоверные исторические ссылки.
+## Initial specification and numbering
 
-## OpenSpec по ходу работы
+Before the project first launches, review all structural numbering in the initial specification after every update, deletion, merge, or rename. Check every requirement family, section, subsection, list at each nesting level, task, decision register, and numbered document. Each independent sequence must be consecutive from the project's intended starting value. The first remaining number does not set a new starting point.
 
-В проектах с OpenSpec автоматически, без напоминания пользователя, фиксирую установленные причины сбоев, исправления и предметные выводы сразу после их установления. В текущей спецификации и изменении синхронизирую требования, архитектурные решения, предметные примеры, способы устранения сбоев и пункты задачи. Принятое архитектурное решение оформляю по [правилам жизненного цикла ADR](#жизненный-цикл-adr). Протоколы и сводки прогонов сохраняю отдельно по [правилам технических результатов](#технические-результаты-проверок), без их переноса и ссылок на локальные файлы в общей документации. Не откладываю предметную синхронизацию до финального отчёта и не подменяю её сообщениями в чате. Неустановленные причины и непроверенную работу явно оставляю открытыми.
+After a deletion or merge, close gaps without empty entries or obsolete aliases. Update IDs, filenames, labels, links, anchors, and both ends of abbreviated ranges together, including incoming references. Preserve requirement meaning, scenarios, unfinished work, and accepted architecture decisions. Keep version numbers, ports, protocol identifiers, and numbers from external procedures unchanged. After launch, preserve stable IDs and authentic historical references.
 
-## Синхронизация и итог
+## Working with OpenSpec
 
-Существенное изменение поведения или контракта и проверенное исправление отражай по проектным правилам: синхронизируй затронутые требования, архитектурный контекст, примеры, доказательства и активную задачу. Требования к содержанию записей применяй по [правилам записей по делу](#записи-по-делу), а к жизненному циклу решений — по [правилам ADR](#жизненный-цикл-adr); обстоятельства работы агента не становятся новой проектной историей.
+Record confirmed causes of failures, fixes, and findings about the project as soon as you establish them, without waiting for a reminder. Keep requirements, architecture decisions, domain examples, remedies, and task items consistent across the current specification and the change. Follow the [ADR lifecycle](#adr-lifecycle) when recording an accepted decision.
 
-Диаграмму размещай рядом с описываемым требованием или процессом, с явным названием «Схема ...»; отдельный несвязанный раздел диаграмм не создавай. Пути и формат истории изменений выбираются проектом.
+Store run logs and summaries separately under [technical verification results](#technical-verification-results). Keep these records and links to their local files out of shared documentation. Update the project documents as work proceeds. A chat message or a final report cannot replace those updates. Explicitly leave unresolved causes and unverified work open.
 
-**Проверочный пример.** Меняется подтверждённое поведение. Агент обновляет связанные контракт и доказательство в том же цикле; обычная чистка текста не объявляется выпуском или новым архитектурным решением.
+## Synchronization and completion
 
-## Записи по делу
+For a material change in behavior or contract, or a verified fix, update the affected requirements, architectural context, examples, evidence, and active task in accordance with project rules. Follow the guidance on [substantive records](#substantive-records) and the [ADR lifecycle](#adr-lifecycle). Keep the circumstances of the agent's work out of the project history.
 
-Автоматическая синхронизация OpenSpec фиксирует значимые для проекта требования, решения, установленные причины сбоев и предметные выводы. Не создаю записи ради пересказа переписки, переноса правок между папками, чистки документации или самого запуска проверки. Сохраняю действующие ограничения, открытые вопросы и существенные доказательства; результаты проверки документов не выдаю за успешную сборку, развёртывание или работу системы.
+Place each diagram next to the requirement or process it illustrates. Give it a descriptive title beginning with “Diagram of …” and name the subject explicitly. Avoid a separate collection of diagrams detached from their context. Use the project's locations and format for the changelog.
 
-## Технические результаты проверок
+**Example.** Previously verified behavior changes. Update the associated contract and evidence in the same work cycle. Routine editing does not create a release or an architecture decision.
 
-Сырые журналы и сводные результаты запусков тестов, линтеров, сборок, SonarQube и документальных валидаторов сохраняй в локальных доказательствах, исключённых из Git, по выбранному проектом маршруту. Не помещай их в общую проектную документацию: README, CHANGELOG, context/examples, спецификации, ADR, proposal/design/tasks, включая архивы. Запрет относится и к кратким сводкам: датам и длительности прогонов, числам passed/skipped, измеренному покрытию, идентификаторам и статусам анализа, хешам проверенного среза и журналам PASS/FAIL/NOT_RUN. Публикуемый технический отчёт создавай только по прямому запросу пользователя.
+## Substantive records
 
-Сохраняй предметные требования, процедуры воспроизведения, критерии приёмки, регрессионные сценарии и ожидаемые результаты, существенные причины дефектов и исправления, открытые пробелы и отметки выполнения задач. Порог покрытия является критерием; измеренное покрытие конкретного запуска — техническим результатом. Очистка документации не отменяет обязательных проверок и не разрешает закрывать непроверенную работу.
+When updating OpenSpec, capture requirements, decisions, confirmed causes of failures, and findings that matter to the project. Avoid entries that merely recap a conversation, describe moving edits between directories, document a cleanup, or announce that a check ran. Preserve current constraints, open questions, and significant evidence. A document check cannot establish that a build or deployment succeeded or that the system works.
 
-Документы в Git не должны ссылаться на игнорируемые или только локальные файлы доказательств и отчётов, в том числе обычным текстовым путём. Наличие файла на текущем компьютере не подтверждает доступность для читателя репозитория: при проверке таких ссылок учитывай отслеживание и правила Git. Удаляй недоступные ссылки без замены служебными оговорками; не меняй исключения Git и не добавляй файл принудительно ради ссылки. Локальное доказательство может ссылаться на требования, задачи и тесты в Git.
+## Technical verification results
 
-При очистке сохраняй уникальные существенные результаты в локальном доказательстве без новых утверждений о выполнении проверок. Краткий итог проверки сообщай пользователю в ответе; отдельную запись в проектной документации ради этого не создавай.
+Store raw logs and summaries of test, lint, build, SonarQube, and document validation runs in local evidence files excluded from Git. Follow the project's storage conventions. Keep them out of shared project documentation and its archives. This applies to README, CHANGELOG, context and example files, specifications, ADRs, proposals, designs, and task lists. This restriction also covers short summaries of run dates and durations, passed and skipped counts, measured coverage, analysis IDs and statuses, hashes of the checked snapshot, and PASS/FAIL/NOT_RUN logs. Create a technical report for publication only at the user's explicit request.
 
-## Обязательная проверка документов
+Preserve domain requirements, reproduction steps, acceptance criteria, regression scenarios and expected results, significant defect causes and fixes, open gaps, and task completion markers. A coverage threshold is a criterion. The coverage measured in a particular run is a technical result. Cleaning up documentation does not waive required checks or authorize closing unverified work.
 
-Перед завершением правок общих проектных документов применяю навык [project-docs-check](../skills/project-docs-check/SKILL.md). Проверяю фактическую копию, итоговые изменения, переносимость и смысл текста для читателя без истории чата. Подтверждённые нарушения устраняю в рамках разрешённой задачи; непроверенное явно отмечаю. Если навык недоступен, выполняю эти проверки вручную и сообщаю ограничение.
+Documents in Git must not reference ignored or local-only evidence files and reports, even as plain text paths. Check tracking status and ignore rules. A file present on one machine may be unavailable to repository readers. Remove inaccessible references without adding procedural disclaimers. Leave ignore rules intact and never force-add a file just to support a link. Local evidence may reference requirements, tasks, and tests in Git.
 
-Успех документационного валидатора не доказывает сборку, развёртывание, безопасность внешней среды или предметную приёмку.
+During cleanup, preserve unique, significant results in local evidence without making new claims about checks performed. Give the user a brief summary in the response. Avoid creating a separate project documentation entry for that summary.
+
+## Mandatory document review
+
+Before completing changes to shared project documents, apply [project-docs-check](../skills/project-docs-check/SKILL.md). Verify the actual working copy, final changes, portability, and clarity for a reader without the chat history. Correct confirmed violations within the authorized scope and flag anything unverified. If the skill is unavailable, perform these checks manually and report the limitation.
+
+A successful document validation does not establish a successful build or deployment, the security of an external environment, or acceptance against domain criteria.

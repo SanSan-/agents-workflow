@@ -23,7 +23,7 @@ class ArgumentsTest(unittest.TestCase):
         self.assertEqual(2, result.exception.code)
 
 
-@unittest.skipUnless(shutil.which("pandoc"), "Для проверки требуется установленный Pandoc")
+@unittest.skipUnless(shutil.which("pandoc"), "These tests require Pandoc")
 class MathHtmlTest(unittest.TestCase):
     def run_cli(self, directory, *options):
         output = io.StringIO()
@@ -32,7 +32,7 @@ class MathHtmlTest(unittest.TestCase):
         return code, json.loads(output.getvalue())
 
     def test_fixes_only_dangerous_comparisons_inside_math(self):
-        text = (r"Вне формул A<B. $a<b<c<Z</q<!r<?s$; "
+        text = (r"Outside math A<B. $a<b<c<Z</q<!r<?s$; "
                 r"$x< y$; $x<1$; $x<\alpha$; $x<α$." + "\n")
         findings = checker.findings_in_text(text)
         self.assertEqual(len(findings), 6)
@@ -44,12 +44,12 @@ class MathHtmlTest(unittest.TestCase):
     def test_fences_and_code_spans_are_preserved(self):
         cases = [
             "`$a<b$`",
-            "``текст `$a<b$` ещё``",
-            "```текст ``$a<b$`` ещё```",
+            "``text `$a<b$` more``",
+            "```text ``$a<b$`` more```",
             "````text\n$a<b$\n```\n$c<d$\n````\n",
             "~~~~text\n$a<b$\n~~~\n$c<d$\n~~~~\n",
             "- ```text\n  $a<b$\n  ```\n",
-            "1. пункт\n\n   - ~~~~text\n     $a<b$\n     ~~~\n     $c<d$\n     ~~~~\n",
+            "1. item\n\n   - ~~~~text\n     $a<b$\n     ~~~\n     $c<d$\n     ~~~~\n",
             "> ~~~text\n> $a<b$\n> ~~~\n",
             "    $a<b$\n",
         ]
@@ -78,10 +78,10 @@ class MathHtmlTest(unittest.TestCase):
                 self.assertEqual(checker.fix_text(text, findings), text.replace("a<b", "a< b"))
 
     def test_multiline_lists_quotes_tables_and_paragraphs(self):
-        text = ("- пример:\n  $$\n  a<b\n  c<d\n  $$\n\n"
+        text = ("- example:\n  $$\n  a<b\n  c<d\n  $$\n\n"
                 "> $$\n> x<y\n> z<w\n> $$\n\n"
-                "| Формула | Код |\n| --- | --- |\n| $m<n$ | `$k<l$` |\n\n"
-                "До $p<q\n+r<s$.\n")
+                "| Formula | Code |\n| --- | --- |\n| $m<n$ | `$k<l$` |\n\n"
+                "Before $p<q\n+r<s$.\n")
         expected = text
         for before, after in [("a<b", "a< b"), ("c<d", "c< d"), ("x<y", "x< y"),
                               ("z<w", "z< w"), ("m<n", "m< n"), ("p<q", "p< q"),
@@ -94,13 +94,13 @@ class MathHtmlTest(unittest.TestCase):
 
     def test_literal_dollars_invalid_delimiters_and_raw_html_are_preserved(self):
         cases = [
-            "Цена $5 и $10, A<B.",
+            "Prices $5 and $10, A<B.",
             r"\$a<b$", r"$a<b\$", r"\$a<b\$",
             "$ a<b$", "$a<b $", "$a<b\n\nc$",
             "<!-- $a<b$ -->",
             "<div>\n$a<b$\n</div>\n",
-            '<span title="$a<b$">текст</span>',
-            '[Ссылка](https://example.org/ "$a<b$")',
+            '<span title="$a<b$">text</span>',
+            '[Link](https://example.org/ "$a<b$")',
         ]
         for text in cases:
             with self.subTest(text=text):
@@ -108,12 +108,12 @@ class MathHtmlTest(unittest.TestCase):
 
     def test_math_after_currency_escapes_and_unmatched_backticks(self):
         cases = [
-            ("Цена $5 и $10. Формула $a<b$.", "Цена $5 и $10. Формула $a< b$."),
+            ("Prices $5 and $10. Formula $a<b$.", "Prices $5 and $10. Formula $a< b$."),
             (r"\\$a<b$", r"\\$a< b$"),
             (r"$a<b+\$5$", r"$a< b+\$5$"),
             ("$`a<b`$", "$`a< b`$"),
             ("$a<b$2", "$a< b$2"),
-            ("`незакрыто $a<b$", "`незакрыто $a< b$"),
+            ("`unclosed $a<b$", "`unclosed $a< b$"),
             ("<code>$a<b$</code>", "<code>$a< b$</code>"),
             ("[$a<b$](https://example.org/)", "[$a< b$](https://example.org/)"),
         ]
@@ -126,7 +126,7 @@ class MathHtmlTest(unittest.TestCase):
     def test_cli_preserves_bytes_checks_fixes_and_is_idempotent(self):
         with tempfile.TemporaryDirectory(prefix="math_html_") as directory:
             base = Path(directory)
-            article = base / "статья.md"
+            article = base / "article-α.md"
             source = "😀\t$a<b$\r\n\r\n$$\r\nc<d\r\n$$".encode("utf-8")
             article.write_bytes(source)
             nested = base / "nested"

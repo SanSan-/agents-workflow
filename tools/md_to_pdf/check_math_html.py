@@ -35,13 +35,13 @@ class FileResult:
 def parse_markdown(text: str) -> dict:
     pandoc = shutil.which("pandoc")
     if not pandoc:
-        raise ValueError("Для проверки требуется Pandoc с поддержкой gfm+sourcepos")
+        raise ValueError("This check requires Pandoc with gfm+sourcepos support")
     process = subprocess.run(
         [pandoc, "--from=gfm+sourcepos", "--to=json"],
         input=text, encoding="utf-8", stdout=subprocess.PIPE, stderr=subprocess.PIPE,
     )
     if process.returncode:
-        raise ValueError(f"Ошибка Pandoc: {process.stderr.strip()}")
+        raise ValueError(f"Pandoc error: {process.stderr.strip()}")
     return json.loads(process.stdout)
 
 
@@ -53,7 +53,7 @@ def math_with_positions(value, position: str | None = None):
             position = attributes.get("data-pos", position)
         if kind == "Math":
             if position is None:
-                raise ValueError("Pandoc не вернул исходные координаты формулы")
+                raise ValueError("Pandoc did not return a source position for the formula")
             yield value["c"], position
             return
         for child in value.values():
@@ -74,21 +74,21 @@ def column_offset(line: str, column: int) -> int:
         curr += 4 - (curr - 1) % 4 if char == "\t" else 1
     if curr == column:
         return len(content)
-    raise ValueError(f"Некорректная исходная колонка {column}")
+    raise ValueError(f"Invalid source column {column}")
 
 
 def source_ranges(position: str, lines: list[str], starts: list[int]):
     for part in position.split(";"):
         match = SOURCE_RANGE.fullmatch(part)
         if not match:
-            raise ValueError(f"Неизвестный формат исходных координат: {position}")
+            raise ValueError(f"Unrecognized source position format: {position}")
         first_line, first_col, last_line, last_col = map(int, match.groups())
         if not 1 <= first_line <= last_line <= len(lines):
-            raise ValueError(f"Некорректные исходные строки: {position}")
+            raise ValueError(f"Invalid source lines: {position}")
         start = starts[first_line - 1] + column_offset(lines[first_line - 1], first_col)
         end = starts[last_line - 1] + column_offset(lines[last_line - 1], last_col)
         if start > end:
-            raise ValueError(f"Обратный диапазон исходных координат: {position}")
+            raise ValueError(f"Reversed source range: {position}")
         yield start, end
 
 
@@ -107,13 +107,13 @@ def findings_in_text(text: str) -> list[Finding]:
         delimiter = "$$" if math[0]["t"] == "DisplayMath" else "$"
         source = "".join(text[start:end] for start, end in ranges)
         if not source.startswith(delimiter) or not source.endswith(delimiter):
-            raise ValueError(f"Координаты не совпадают с границами формулы: {position}")
+            raise ValueError(f"Source range does not match the formula delimiters: {position}")
         inner = source[len(delimiter):-len(delimiter)]
         candidates = [inner]
         if math[0]["t"] == "InlineMath" and inner.startswith("`") and inner.endswith("`"):
             candidates.append(inner[1:-1])
         if not any(re.sub(r"\s+", "", part) == re.sub(r"\s+", "", math[1]) for part in candidates):
-            raise ValueError(f"Координаты не совпадают с содержимым формулы: {position}")
+            raise ValueError(f"Source range does not match the formula content: {position}")
         for start, end in ranges:
             for match in UNSAFE_LESS_THAN.finditer(text, start, end):
                 offset = match.start()
@@ -125,7 +125,7 @@ def findings_in_text(text: str) -> list[Finding]:
 def fix_text(text: str, findings: Sequence[Finding]) -> str:
     for finding in sorted(findings, key=lambda item: item.offset, reverse=True):
         if not UNSAFE_LESS_THAN.match(text, finding.offset):
-            raise ValueError("Текст изменился после проверки; исправление отменено")
+            raise ValueError("Text changed after the check. No fix was applied.")
         text = text[:finding.offset + 1] + " " + text[finding.offset + 1:]
     return text
 
@@ -134,7 +134,7 @@ def check_file(path: Path) -> FileResult:
     try:
         raw = path.read_bytes()
         if raw.startswith(b"\xef\xbb\xbf"):
-            raise ValueError("Обнаружен BOM; автоматическое изменение кодировки запрещено")
+            raise ValueError("Byte order mark detected. Automatic encoding conversion is disabled.")
         text = raw.decode("utf-8")
         findings = tuple(findings_in_text(text))
         return FileResult(path, raw, findings, bool(UNSAFE_LESS_THAN.search(text)))
@@ -146,10 +146,10 @@ def correct_files(results: Sequence[FileResult]) -> None:
     changed = [item for item in results if item.findings]
     for item in changed:
         if item.path.read_bytes() != item.source:
-            raise ValueError(f"Файл изменился после проверки: {item.path}")
+            raise ValueError(f"File changed after the check: {item.path}")
     for item in changed:
         if item.path.read_bytes() != item.source:
-            raise ValueError(f"Файл изменился после проверки: {item.path}")
+            raise ValueError(f"File changed after the check: {item.path}")
         updated = fix_text(item.source.decode("utf-8"), item.findings)
         item.path.write_bytes(updated.encode("utf-8"))
 
@@ -178,25 +178,25 @@ def print_report(report: dict, as_json: bool) -> None:
         formula = " ".join(issue["formula"].split())
         print(f'{issue["path"]}:{issue["line"]}:{issue["column"]}: {formula[:120]}')
     for error in report["errors"]:
-        print(f'Ошибка: {error["path"]}: {error["message"]}')
-    action = "исправлено" if report["fixed"] else "найдено"
+        print(f'Error: {error["path"]}: {error["message"]}')
+    action = "fixed" if report["fixed"] else "found"
     print(
-        f'Проверено статей: {report["files_scanned"]}; '
-        f'с проблемой: {report["files_with_findings"]}; {action} вхождений: {report["findings"]}'
+        f'Files checked: {report["files_scanned"]}, '
+        f'files with findings: {report["files_with_findings"]}, occurrences {action}: {report["findings"]}'
     )
 
 
 def arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Проверяет HTML-опасный знак < только в формулах Markdown через Pandoc",
+        description="Use Pandoc to find < characters in Markdown math that may start HTML markup.",
     )
-    parser.add_argument("path", type=Path, help="Путь к файлу Markdown или каталогу со статьями")
-    parser.add_argument("--fix", action="store_true", help="Вставить пробел после опасного <")
-    parser.add_argument("--json", action="store_true", help="Вывести подробный отчёт в JSON")
-    parser.add_argument("--jobs", type=int, default=4, help="Число параллельных разборов (по умолчанию 4)")
+    parser.add_argument("path", type=Path, help="Path to a Markdown file or directory")
+    parser.add_argument("--fix", action="store_true", help="Insert a space after each ambiguous <")
+    parser.add_argument("--json", action="store_true", help="Print a detailed JSON report")
+    parser.add_argument("--jobs", type=int, default=4, help="Number of parallel parsers (default: 4)")
     args = parser.parse_args(argv)
     if args.jobs < 1:
-        parser.error("--jobs должен быть положительным")
+        parser.error("--jobs must be positive")
     return args
 
 
@@ -204,7 +204,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = arguments(argv)
     target = args.path.resolve()
     if not target.exists() or not (target.is_dir() or target.suffix.lower() == ".md"):
-        print(f"Ошибка: требуется существующий Markdown-файл или каталог: {target}")
+        print(f"Expected an existing Markdown file or directory: {target}")
         return 2
     files = sorted(target.rglob("*.md")) if target.is_dir() else [target]
     with ThreadPoolExecutor(max_workers=args.jobs) as executor:
@@ -215,7 +215,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             correct_files(results)
             fixed = True
         except (OSError, ValueError) as error:
-            print(f"Ошибка: {error}")
+            print(f"Error: {error}")
             return 2
     report = make_report(results, fixed)
     print_report(report, args.json)

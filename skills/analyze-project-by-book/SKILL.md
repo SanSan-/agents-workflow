@@ -16,21 +16,21 @@ For each material practice retain the source location, edition, claim, precondit
 ## Identify the project evidence
 
 1. Read the project entry point. Identify the user scenario, environment, accepted requirement and current owner. Distinguish approved decisions from proposals and legacy references.
-2. When OpenSpec governs the project, follow its entry point, governance and applicable appendices. Check the project's product and architecture context, relevant capability specifications and active changes under the [documentation rules](../../instructions/project-documentation.md#openspec-по-ходу-работы). Trace any migrated product requirements document to the current owner.
+2. When OpenSpec governs the project, follow its entry point, governance and applicable appendices. Check the project's product and architecture context, relevant capability specifications and active changes under the [documentation rules](../../instructions/project-documentation.md#working-with-openspec). Trace any migrated product requirements document to the current owner.
 3. Otherwise use the project's existing specifications, decisions, manuals or issue process. If a contract is unknown, say so and limit the comparison to observed facts. Do not introduce a documentation system to perform a comparison.
 4. Trace the relevant behavior from its actual entry point to the observable result. Inspect applicable settings, code, data, tests and available evidence. Check which environment, variant and paths they cover. A setting, a written test and a verified run support different claims. Search hits locate candidates. A failed search does not establish absence.
 
 ## Decide applicability before coverage
 
-Classify each material practice at the narrowest supported scope. State the reason and the evidence. Use the user's format and write the assessment and project documents in Russian.
+Classify each material practice at the narrowest supported scope. State the reason and the evidence. Use the user's requested format and follow the project's documentation conventions.
 
 | Assessment | When to use it | What follows |
 |---|---|---|
-| Неприменимо | A necessary condition is demonstrably false or the proposal conflicts with an accepted constraint in this scenario. | Show the condition and a counterexample. Exclude it from the work plan. |
-| Не проверено | Applicability or the actual behavior cannot be established from the available evidence. | Name the missing evidence, its owner if known and the check that would resolve it. |
-| Есть | Evidence covers the applicable behavior at the stated level. | Cite the working path or evidence. Keep it out of the improvement plan. |
-| Частично | A supported part and a concrete unmet part are both demonstrated. | Separate them and propose only the confirmed missing part. An unexamined part stays unverified. |
-| Отсутствует | The relevant path is fully accounted for and rules out the practice, or a decisive observation proves the required behavior missing in that case. | Show the scope of the negative evidence and how to check a remedy. |
+| Not applicable | A necessary condition is demonstrably false or the proposal conflicts with an accepted constraint in this scenario. | Show the condition and a counterexample. Exclude it from the work plan. |
+| Unverified | Applicability or the actual behavior cannot be established from the available evidence. | Name the missing evidence, its owner if known and the check that would resolve it. |
+| Present | Evidence covers the applicable behavior at the stated level. | Cite the working path or evidence. Keep it out of the improvement plan. |
+| Partial | A supported part and a concrete unmet part are both demonstrated. | Separate them and propose only the confirmed missing part. An unexamined part stays unverified. |
+| Absent | The relevant path is fully accounted for and rules out the practice, or a decisive observation proves the required behavior missing in that case. | Show the scope of the negative evidence and how to check a remedy. |
 
 For example, a disabled control and a recorded bypass at the only entry point establish a gap there. Missing records from another service leave that service unverified. If a guide permits a delay that the project forbids, the delayed approach is inapplicable.
 

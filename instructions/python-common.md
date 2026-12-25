@@ -1,107 +1,110 @@
-# Инженерный профиль Python
+# Python engineering profile
 
-## Назначение
+## Purpose
 
-Профиль задаёт общие инженерные условия работы агента с Python-проектами, которые подключают эти инструкции.
-Возможности приложения, его ограничения, публичные параметры и критерии приёмки определяет локальная спецификация.
-Наличие правила в профиле не подтверждает его реализацию и не требует установки библиотек или запуска сервиса.
+This profile guides agents working on Python projects that adopt these instructions.
+The project's own specification defines application features, constraints, public parameters, and acceptance criteria.
+A rule in this profile does not establish that a feature is implemented or require installing libraries or starting a service.
 
-## Область применения и владельцы правил
+## Scope and ownership
 
-Версию Python, пакетный менеджер, источники зависимостей, дополнительные среды и рабочие команды бери из проектного
-инженерного приложения и актуальных конфигураций. Профиль не назначает общую версию Python, средство управления
-зависимостями или обязательный анализатор для всех проектов. Проектные ограничения и исключения остаются у своих
-локальных владельцев; при изменении профиля проверяй согласованность с ними и действующими задачами.
+Use the project's engineering appendix and current configuration to identify the Python version, package manager,
+dependency sources, additional environments, and commands. This profile does not prescribe a single Python version,
+dependency manager, or mandatory analyzer for every project. Keep project-specific constraints and exceptions
+in their original project documents. When changing this profile, check it against those documents and active tasks.
 
-Язык, кодировка и границы правок определены в [родительских инструкциях](../AGENTS.md). Правила описания проекта,
-жизненный цикл ADR, начальная нумерация, требования и цепочка доказательств — в [документационном профиле](project-documentation.md). Выбор контекста и сохранение точки продолжения — в
-[инструкциях управления контекстом](context-management.md); соответствие реализации,
-причинная диагностика и общие критерии проверок — в [инструкциях работы агента](agent-workflow.md). Полномочия, сохранность данных, сеть, внешняя передача и секреты — в
-[инструкциях безопасности](data-safety.md).
+The [main instructions](../AGENTS.md) cover language, encoding, and editing boundaries. The
+[documentation profile](project-documentation.md) covers project descriptions, the lifecycle of architecture decision
+records (ADRs), initial numbering, requirements, and traceability to evidence. See [context management](context-management.md)
+for selecting context and saving a checkpoint, and the [agent workflow](agent-workflow.md) for checking the actual
+implementation, investigating root causes, and applying general verification criteria. Follow the
+[data safety rules](data-safety.md) for authorization, data preservation, network access, external transfers, and secrets.
 
-## Прикладная логика и размер функции
+## Application logic and function size
 
-Переиспользуй существующий прикладной сервис и предметные контракты. При наличии CLI и веб-интерфейса они не получают
-независимые реализации одной операции. Разделяй предметную логику, ввод-вывод и внешние зависимости по потребностям
-задачи. Общие принципы переиспользования и ограничения на новые слои описаны у
-[владельца этих правил](agent-workflow.md#существующий-владелец-и-переиспользование).
+Reuse the existing application service and domain contracts. When a command-line interface (CLI) and a web interface
+offer the same operation, have them call a shared implementation. Separate domain logic, input and output, and
+external dependencies as the task requires. See [existing ownership and reuse](agent-workflow.md#existing-ownership-and-reuse)
+for general guidance on reuse and limits on adding new layers.
 
-Ориентир размера функции — 40–50 строк при одной ответственности. Это ориентир для оценки связности; разделение
-проводится по ответственности, а не ради достижения числа строк.
+Use 40–50 lines as a rough guide when assessing the cohesion of a function with a single responsibility.
+Split functions along lines of responsibility. A line count alone does not justify a split.
 
-Язык комментариев, docstring и сообщений журналов выбирай по [общему правилу](../AGENTS.md), включая сохранение
-устойчивого языка файла. Текст существующих журналов не меняй без отдельного запроса.
+Choose the language of comments, docstrings, and log messages according to the [general rule](../AGENTS.md),
+including the file's established language. Leave existing log messages unchanged unless specifically asked to edit them.
 
-## Среда и зависимости
+## Environment and dependencies
 
-Не переходи автоматически на `uv`, не добавляй дублирующий манифест и не обновляй версии при редактировании документации.
-Новые зависимости закрепляй по принятой в проекте схеме. Изменение графа зависимостей проверяй отдельно от изменения
-текста, используя предусмотренную проектом среду и команды в пределах разрешённой задачи.
+Do not automatically switch to `uv`, add a duplicate manifest, or upgrade versions during documentation edits.
+Pin new dependencies according to project conventions. Verify changes to the dependency graph separately from text
+edits, using the project's environment and commands within the scope of the task.
 
-Если проект использует несколько сред, сохраняй определённые им роли и границы совместимости. Выбор модели, устройства,
-поставщика, загрузки и кеша определяется локальным контрактом соответствующей возможности. Разные механизмы кеша,
-загрузки и перехода на CPU не объявляй единым реализованным поведением. Конкретные параметры и пути остаются в проектных
-инструкциях и конфигурациях.
+If the project uses multiple environments, preserve their roles and compatibility boundaries. The contract for each
+feature governs model, device, and provider selection, loading, and caching. Distinguish the actual caching, loading,
+and CPU fallback mechanisms for each feature. Keep concrete parameters and paths in project instructions and configuration.
 
-## Профильные условия проверок
+## Verification for Python projects
 
-Порядок, соразмерность, детерминизм, проверка наблюдаемого поведения и границы доказанного результата задаются
-[общими правилами проверок](agent-workflow.md). Набор Python-команд и условия включения интеграционных проверок выбирай
-по проектному инженерному приложению.
+The [general verification rules](agent-workflow.md) govern check order, proportionality, determinism, observable behavior,
+and the limits of the evidence. Use the project's engineering appendix to select Python commands and determine when
+to enable integration checks.
 
-Обычные тесты обходятся без реальных весов моделей, пользовательских оригиналов и платных вызовов. Тяжёлые проверки
-включаются предусмотренным проектом явным способом. Запуск модели, сервера или рабочего конвейера требует разрешения,
-соответствующего операции, по [инструкциям безопасности](data-safety.md); проверка документации его не предоставляет.
+Routine tests must run without real model weights, users' original files, or paid calls. Enable resource-intensive
+checks through the project's explicit opt-in mechanism. Running a model, server, or operational pipeline requires
+authorization for that action under the [data safety rules](data-safety.md). A documentation review grants no such permission.
 
-Проверка структуры спецификации не подтверждает выполнение Python-программы, качество распознавания или перевода,
-сохранность результата либо выпуск. Для таких утверждений нужны соответствующие проверки по локальным критериям и
-[правилам доказательств](agent-workflow.md). Требования к эталону, корпусу и сравнению моделей остаются в контракте проекта.
+Checking the structure of a specification cannot establish that a Python program ran, that recognition or translation
+met quality criteria, that the output was preserved, or that a release occurred. Verify those claims against local
+criteria and the [rules for evidence](agent-workflow.md). The project contract defines requirements for reference
+outputs, the evaluation corpus, and model comparisons.
 
-## Проверка SonarQube
+## SonarQube analysis
 
-Этот порядок общий для Python-проектов, использующих SonarQube. После изменения анализируемого кода обязателен свежий
-цикл; отдельный запрос на проверку или исправление замечаний также выполняется по этому порядку. Обслуживание
-документации само по себе не требует запуска сканера.
+This procedure applies to Python projects that use SonarQube. Run a fresh analysis cycle after changing code within
+the scope of analysis. Follow the same procedure when specifically asked to check or fix issues. Documentation
+maintenance alone does not require a scan.
 
-Ключ проекта, адрес сервера, рабочую среду, сценарий запуска, пути отчётов и численные пороги покрытия бери из
-действующей конфигурации анализатора и профильной процедуры проекта. Значения одного проекта не становятся
-настройками остальных Python-проектов. Отсутствие настройки или доступного анализатора сохраняй как конкретное
-ограничение проверки; эта инструкция не разрешает устанавливать или перенастраивать сервер.
+Use the project's current analyzer configuration and procedure to determine the project key, server URL, working
+environment, launch script, report paths, and numerical coverage thresholds. Keep those settings specific to the project.
+If a required setting or analyzer is unavailable, identify the resulting limit on verification. These instructions do
+not authorize installing or reconfiguring a server.
 
-Используй предусмотренный источник токена: `SONAR_TOKEN` в среде процесса либо локальный `.env`, если процедура его
-поддерживает. Токен не записывается в конфигурацию анализатора, текст команд, журналы, документацию или отчёты и не
-выводится инструментами. Адрес сервера должен быть абсолютным HTTP(S)-адресом без встроенных учётных данных, параметров
-запроса и фрагмента. Дополнительные границы передачи данных определены в [инструкциях безопасности](data-safety.md).
+Use the designated token source, either `SONAR_TOKEN` in the process environment or a local `.env` file if the procedure
+supports it. Keep the token out of analyzer configuration, command text, logs, documentation, reports, and tool output.
+The server URL must be an absolute HTTP or HTTPS URL without embedded credentials, query parameters, or a fragment.
+Follow the [data safety rules](data-safety.md) for additional limits on data transfers.
 
-Следуй [циклу проверки SonarQube](../skills/fix-sonar/SKILL.md#цикл-проверки). Для Python создай свежий отчёт
-покрытия предусмотренным проектом способом и запусти `sonar-scanner` из рабочей среды. Чтение готового отчёта
-без нового анализа не подтверждает изменённый код. После исправлений дождись успешного завершения новой задачи
-вычислительного движка (CE).
+Follow the [SonarQube analysis cycle](../skills/fix-sonar/SKILL.md#analysis-cycle). For Python, generate a fresh
+coverage report using the project's procedure and run `sonar-scanner` from the working environment. Reading an existing
+report without a new analysis cannot verify changed code. After fixes, wait for the new Compute Engine (CE) task
+to complete successfully.
 
-Завершение подтверждается одновременно: код сканера `0`, CE `SUCCESS`, шлюз качества `OK`, отсутствие открытых
-замечаний и замечаний `SECURITY`, нулевые `bugs`, `vulnerabilities`, `code_smells`, `violations`, строки, блоки и
-плотность дублирования. Отдельно подтверждай импорт свежего покрытия и выполнение установленного порога.
-`security_hotspots` не заменяет проверку замечаний `SECURITY`. Для многоязычного проекта не приписывай покрытие коду,
-для которого соответствующий отчёт не импортирован; численная метрика и статический анализ имеют разный охват.
+Confirm all completion criteria together. The scanner must exit with code `0`, the CE task must reach `SUCCESS`,
+and the quality gate must report `OK`. There must be no open issues, including issues with a `SECURITY` impact.
+Require zero `bugs`, `vulnerabilities`, `code_smells`, `violations`, duplicated lines, duplicated blocks, and duplication
+density. Separately confirm that the scanner imported the fresh coverage report and that coverage meets the required
+threshold. Checking `security_hotspots` does not replace checking `SECURITY` issues. In a multilingual project, report
+coverage only for code whose coverage report was imported. Coverage metrics and static analysis can have different scopes.
 
-Замечание закрывается исправлением и новым анализом. Не меняй его состояние через API или базу данных, не ослабляй
-тесты, контракты, правила безопасности, пороги или исключения анализатора ради успешного шлюза.
+Resolve issues through fixes and fresh analysis. Do not change their status through the API or database.
+Do not weaken tests, contracts, security rules, thresholds, or analyzer exclusion policies to pass the quality gate.
 
-Результат сохраняй только в локальном доказательстве, исключённом из Git: дата и проверенный срез, способ
-запуска, идентификатор и состояние CE, замечания, изменённые файлы, проверки, метрики и ограничения покрытия.
-Для ошибки или недоступной проверки сохраняй фактический статус, включая `NOT_RUN`; успешный Sonar не подтверждает
-работу приложения, пользовательскую приёмку или выпуск. Записи в исходной спецификации ради запуска анализатора
-не создаются; размещение и ссылки определены [правилами технических результатов](project-documentation.md#технические-результаты-проверок).
+Keep results only in local evidence excluded from Git. Record the date and snapshot checked, how the analysis ran,
+the CE task ID and status, issues, changed files, checks, metrics, and coverage limitations. For errors or unavailable
+checks, retain the actual status, including `NOT_RUN` where applicable. A successful SonarQube analysis does not establish
+that the application works, that users accepted it, or that it was released. Do not add entries to the baseline
+specification solely to record analyzer runs. For storage and references, follow the guidance on
+[technical verification results](project-documentation.md#technical-verification-results).
 
-## Примеры применения
+## Examples
 
-Примеры показывают выбор действия по профилю; они не являются результатами выполненных проверок.
+These examples illustrate how to apply the profile. They make no claims about completed checks.
 
-| Условие | Применение правила |
+| Situation | How to apply the rule |
 |---|---|
-| CLI и веб-интерфейс выполняют одну прикладную операцию | Сохраняется общий прикладной сервис; интерфейсы передают входы и представляют результат согласно своим контрактам. |
-| Функция выходит за ориентир 40–50 строк | Проверяются её ответственности и связность; выделяется самостоятельная операция, если это оправдано задачей. Одно число строк не требует нового слоя. |
-| В документации изменилось объяснение установки | Версии Python, зависимости и принятый пакетный менеджер сохраняются; изменение текста не становится обновлением среды. |
-| Разрешено добавить зависимость | Она закрепляется по действующей схеме проекта; совместимость изменённого графа проверяется предусмотренной командой отдельно от проверки документации. |
-| Обычный тест затрагивает внешний поставщик или модель | Внешняя зависимость заменяется управляемой тестовой подстановкой, а данные проверки отделены от пользовательских оригиналов; реальные веса и платный вызов не требуются. |
-| Нужна проверка с реальной моделью | Используются проектный способ явного включения и действующие разрешения; параметры, источники данных и критерии результата выбираются из локального контракта. |
+| The CLI and web interface perform the same operation. | Keep a shared application service. Each interface passes inputs and presents the result according to its own contract. |
+| A function exceeds the guideline of 40–50 lines. | Review its responsibilities and cohesion. Extract an independent operation when the task warrants it. The line count alone does not require another layer. |
+| The installation instructions change. | Preserve the Python version, dependencies, and package manager. Editing the text does not require changing the environment. |
+| Adding a dependency is authorized. | Pin it according to the project's conventions. Check compatibility of the updated dependency graph with the designated command, separately from documentation validation. |
+| A routine test involves an external provider or model. | Use a controlled test double and keep fixtures separate from users' originals. Avoid real weights and paid calls. |
+| A check requires a real model. | Use the project's explicit opt-in mechanism and verify that the necessary permissions are in place. Obtain parameters, data sources, and success criteria from the local contract. |

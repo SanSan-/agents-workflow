@@ -1,6 +1,6 @@
 ---
 name: make-book-notes
-description: Extract source-grounded notes from books, chapters, articles, research papers, manuals or existing notes. Use when studying a source or relying on its recommendations during another task. Preserve edition, location, scope and limitations. Produce a saved Russian chapter-by-chapter summary when the task calls for one. Skip isolated lookups.
+description: Extract source-grounded notes from books, chapters, articles, research papers, manuals or existing notes. Use when studying a source or relying on its recommendations during another task. Preserve edition, location, scope and limitations. Produce a saved chapter-by-chapter summary when the task calls for one. Skip isolated lookups.
 ---
 
 # Study a source
@@ -13,7 +13,7 @@ Use this skill even when the material emerges during a review or investigation. 
 - **Existing notes.** Start with the supplied notes or the matching project copy. Check the work, edition, section coverage and relevance to the question. Reuse verified content. Check changed claims against the available edition and fill consequential gaps. Preserve the original notes unless updating them is in scope.
 - **Full book.** When a complete summary is requested, map the contents to actual chapters and verify coverage before claiming completion. Follow the detailed format below. A chat-only or read-only request keeps the deliverable in the response.
 
-Follow the project entry point when working in a project. In an OpenSpec project follow its context, applicable requirements and the [documentation rules](../../instructions/project-documentation.md#openspec-по-ходу-работы). Other projects keep their own documentation structure. A book does not establish project policy.
+Follow the project entry point when working in a project. In an OpenSpec project follow its context, applicable requirements and the [documentation rules](../../instructions/project-documentation.md#working-with-openspec). Other projects keep their own documentation structure. A book does not establish project policy.
 
 ## Establish what was read
 
@@ -35,12 +35,12 @@ For example, a manual allows 20 kg per crate **including** a 2 kg container. Its
 
 If only the source was requested, stop after the requested deliverable. If the findings inform a project comparison, recommendation, design, review or change, read [analyze-project-by-book](../analyze-project-by-book/SKILL.md) in full before drawing the project conclusion. Pass the findings and unresolved questions directly. Keep unrelated project work out of the notes.
 
-## Write a complete Russian book summary
+## Write a complete book summary
 
 Write in your own words. Keep the depth proportional to each chapter and the requested focus. Explain how to use the ideas, why they work and where they fail. Avoid long quotations, page-by-page retelling and arbitrary line limits.
 
-- Use `## Глава N. <Название>` in source order. Preserve unnumbered sections and the author's actual chapter structure.
-- Within each chapter cover `### Основные идеи`, `### Практики и паттерны`, `### Команды и примеры` and `### Риски и грабли`. Include only useful commands and worked examples. Do not invent commands for nontechnical material.
-- Finish with `## Сквозные практики` and `## Краткое сравнение глав`. Explain what recurs, how chapters build on one another and where assumptions change.
-- Draft, then reread as a newcomer. Expand acronyms and define technical terms at first use. Explain prerequisites and missing reasoning where needed. Repeat until the argument stands on its own. In a final tone pass, remove drafting instructions and mechanical introductions. Prefer idiomatic Russian in prose, headings, tables and diagram labels. Give the original term once when helpful.
+- Use `## Chapter N. <Title>` in source order. Preserve unnumbered sections and the author's actual chapter structure.
+- Within each chapter cover `### Key ideas`, `### Practices and patterns`, `### Commands and examples` and `### Risks and pitfalls`. Include only useful commands and worked examples. Do not invent commands for nontechnical material.
+- Finish with `## Practices across chapters` and `## Brief chapter comparison`. Explain what recurs, how chapters build on one another and where assumptions change.
+- Draft, then reread as a newcomer. Expand acronyms and define technical terms at first use. Explain prerequisites and missing reasoning where needed. Repeat until the argument stands on its own. In a final tone pass, remove drafting instructions and mechanical introductions. Use natural wording in prose, headings, tables and diagram labels. Give the original term once when helpful.
 - When saving a book summary, honor the requested destination or established project convention. Otherwise use `books/<book-slug>-notes.md` with a kebab-case slug. Create the directory only for an authorized write. Use UTF-8 without BOM, preserve existing encoding and unrelated content, and write long documents in parts if needed. Check the saved text, coverage, examples and links.

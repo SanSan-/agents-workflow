@@ -1,193 +1,193 @@
-# Работа агента и продолжение задач
+# Agent workflow and task resumption
 
-## Назначение
+## Purpose
 
-Эти инструкции задают планирование, делегирование, работу с задачами, причинную диагностику, редактирование, общие проверки и завершение работы. Они не описывают поведение приложения и не становятся предметными требованиями проекта. Применяй их самостоятельно по общему и проектному маршруту.
+These instructions cover planning, delegation, task tracking, root cause analysis, editing, verification and completion. They govern the agent's work. They neither describe application behavior nor define domain requirements for the project. Follow them without prompting, using both the general and project-specific instructions.
 
-## Область применения
+## Scope
 
-Конкретные маршруты, контракты, разрешения, очередь и способы хранения выбирай по текущему проекту. Эти инструкции не подтверждают реализацию и не разрешают запуск приложения, настройку среды, публикацию либо фоновую работу.
+Use the current project's procedures, contracts, permissions, task queue and storage conventions. These instructions provide no evidence of implementation and grant no permission to run the application, configure the environment, publish anything or start background work.
 
-Выбор источников, сводки, восстановление, свежесть и пределы вывода находятся у [владельца управления контекстом](context-management.md). Работа с внешним текстом, чувствительными данными, инструментами и технической изоляцией — у [владельца безопасности](data-safety.md). Для Python дополнительно применяй [профиль Python](python-common.md); к другим языкам он автоматически не применяется.
+Follow the [context management instructions](context-management.md) for source selection, summaries, recovery, freshness and output limits. Follow the [data safety instructions](data-safety.md) for external text, sensitive data, tools and technical isolation. For Python, also apply the [Python profile](python-common.md). It does not automatically apply to other languages.
 
-Язык, кодировка и границы правок определены в [родительских инструкциях](../AGENTS.md). Правила проектных документов, спецификаций и архитектурных решений применяй по [документационному профилю](project-documentation.md) в его области действия.
+The [parent instructions](../AGENTS.md) define language, encoding and editing boundaries. Follow the [documentation profile](project-documentation.md) wherever its rules for project documents, specifications and architectural decisions apply.
 
-При работе с кодом, SQL и проектными решениями по [маршруту](README.md#маршрут-чтения) открой [optimization-guidance](../skills/optimization-guidance/SKILL.md). Встроенный фрагмент проектного файла может обрываться. Открой действующий файл с диска, найди границы применимых разделов и дочитай их до следующего заголовка или конца файла. Длинные разделы читай по частям. Если инструмент пропустил середину, запроси недостающий диапазон отдельно. Сверь алгоритм, имена и контракты методов с профильным шаблоном. При исправлении повтори оценку после установления причины, до изменения кода.
+For code, SQL and design decisions, follow the [reading order](README.md#reading-order) and open [optimization-guidance](../skills/optimization-guidance/SKILL.md). An embedded excerpt may omit part of a project file. Open the current file on disk, locate each applicable section and read it through the next heading or the end of the file. Read long sections in parts. If a tool omits a passage, retrieve the missing range separately. Check the algorithm, names and method contracts against the relevant template. When fixing a defect, reassess the costs after identifying the cause and before changing the code.
 
-## Единый проектный контекст
+## Shared project context
 
-Обязательный проектный маршрут, канонические источники, навыки и происхождение определяются [инструкциями выбора контекста](context-management.md#единый-проектный-контекст). Они читаются по указанному проектом маршруту.
+The [context selection rules](context-management.md#shared-project-context) cover the required reading order, authoritative sources, skills and provenance. Follow the project's instructions for accessing them.
 
-## Договорённости до реализации
+## Record agreements before implementation
 
-**Первым делом зафиксируй договорённость с пользователем в спецификации или профильной документации.** Кратко укажи, что решено, где это применимо и как проверить результат. Если решение уже записано, сверь запись и дополни только недостающее. Переписка, план и сводка такую запись не заменяют.
+**First, record what you agreed with the user in the specification or other relevant documentation.** Briefly state the decision, where it applies and how to verify the result. If the decision is already documented, check the existing entry and add only what is missing. A conversation, plan or summary cannot replace this record.
 
-Только после этого приступай к реализации или поручай её другому агенту. Если в ходе работы договорённость уточнили или изменили, сначала обнови запись и лишь затем продолжай работу над затронутой частью задачи.
+Only then begin implementation or delegate it to another agent. If the agreement changes or becomes more precise during the task, update the record before continuing the affected work.
 
-## Работа с литературой
+## Working with literature
 
-Применяй этот порядок без отдельной просьбы, как только начинаешь изучать книгу, главу, статью, исследование, руководство или конспект. Он действует и для источника, найденного в ходе другой задачи. Простая проверка сигнатуры, поиск ссылки, чтение кода или журнала сами по себе не требуют разбора литературы.
+Follow this procedure without waiting for a separate request whenever you study a book, chapter, article, research paper, manual or set of notes. It also applies to sources discovered during another task. Checking a signature, locating a link or reading code or logs alone does not require this procedure.
 
-1. **Разбери источник.** Полностью прочитай [make-book-notes](../skills/make-book-notes/SKILL.md). Выбери рабочие заметки, проверку готового конспекта или подробный разбор книги по задаче. Передай дальше [проверенные тезисы](../skills/make-book-notes/SKILL.md#transfer-each-finding) с точным местом в источнике, изданием, условиями применения, примером, ограничениями и результатом пересчёта значимых чисел. Отмечай расхождения и недостающие сведения. Если нужен только разбор материала, заверши работу на этом этапе.
-2. **Проверь вывод для проекта.** Если требуется сравнение или источник влияет на решение, полностью прочитай [analyze-project-by-book](../skills/analyze-project-by-book/SKILL.md) до проектной рекомендации, проектирования, правки или вывода ревью. Сопоставь каждый существенный тезис с действующими требованиями, реализацией и доступными проверками. Сначала установи применимость, затем [оцени подтверждённое поведение](../skills/analyze-project-by-book/SKILL.md#decide-applicability-before-coverage). Различай «есть», «частично», «отсутствует», «не проверено» и «неприменимо». Для подтверждённого пробела предложи изменение и способ проверки.
+1. **Analyze the source.** Read [make-book-notes](../skills/make-book-notes/SKILL.md) in full. Depending on the task, take working notes, verify existing notes or prepare a detailed book summary. Pass on [verified findings](../skills/make-book-notes/SKILL.md#transfer-each-finding) with the exact location in the source, edition, conditions of applicability, an example, limitations and the results of recalculating key values. Identify discrepancies and missing information. Stop here if the task only calls for analysis of the material.
+2. **Check the conclusion against the project.** If the task calls for a comparison or the source influences a decision, read [analyze-project-by-book](../skills/analyze-project-by-book/SKILL.md) in full before recommending a change, designing a solution, editing or reporting a review finding. Check each material claim against current requirements, the implementation and available checks. Establish applicability first, then [assess the behavior supported by evidence](../skills/analyze-project-by-book/SKILL.md#decide-applicability-before-coverage). Distinguish between Present, Partial, Absent, Unverified and Not applicable. For a confirmed gap, propose a change and a way to verify it.
 
-**Проверь границы вывода.** Для каждого утверждения, включая примеры и ячейки таблиц, проверь, допускают ли те же факты и правила другой результат. Сохрани однозначные выводы. Если запрошенное значение определить нельзя, укажи, что известно и какого условия не хватает. Пропусти необязательные догадки. При сравнении [проверь действующий порядок и предложенный вариант отдельно](../skills/analyze-project-by-book/SKILL.md#check-each-conclusion).
+**Check what the evidence establishes.** For each assertion, including examples and table entries, ask whether the same facts and rules allow another outcome. Keep conclusions that follow unambiguously. If the requested value cannot be determined, state what is known and which condition is missing. Omit unnecessary speculation. When comparing approaches, [check the current and proposed approaches separately](../skills/analyze-project-by-book/SKILL.md#check-each-conclusion).
 
-Передавай выводы между этапами без обязательного промежуточного файла. При работе только в чате или в режиме чтения не записывай файлы. Если нужен полный конспект с сохранением, учитывай выбранное пользователем место и правила первого навыка.
+Pass findings between stages without requiring an intermediate file. For chat-only or read-only work, do not write files. When the user wants a complete summary saved, use their chosen location and follow the first skill's instructions.
 
-Рекомендация автора сама по себе не меняет требования проекта. Различай [сравнение, оформление предложения и внедрение](../skills/analyze-project-by-book/SKILL.md#deliver-only-the-authorized-result). Согласованные изменения оформляй [до реализации](#договорённости-до-реализации) по [правилам документации проекта](project-documentation.md#проверка-смысловой-дельты). Для технического решения сохраняются применимые проверки архитектуры и затрат.
+An author's recommendation alone does not change project requirements. Distinguish [comparison, drafting a proposal and implementation](../skills/analyze-project-by-book/SKILL.md#deliver-only-the-authorized-result). Record agreed changes [before implementation](#record-agreements-before-implementation) under the [project documentation rules](project-documentation.md#review-changes-in-meaning). Technical decisions still require the applicable architecture and cost checks.
 
-**Проверочный пример.** При ревью найдена статья о кешировании ответов на минуту. Автор допускает устаревшие данные. В проекте первое чтение после записи должно вернуть новое значение. Агент сверяет это требование с обработчиком и тестом «запись → немедленное чтение» и объясняет, почему одного срока хранения недостаточно.
+**Example.** During a review, an agent finds an article that recommends caching responses for one minute. The author allows stale data. The project requires the first read after a write to return the new value. The agent checks the handler and a test that reads immediately after writing, then explains why an expiration time alone cannot satisfy the requirement.
 
-## Проверка по умолчанию
+## Verify by default
 
-В любой задаче самостоятельно проверяй всё, от чего зависит результат, если корректность этого явно не подтверждена. Проверяй и новые, и унаследованные требования, предпосылки, решения, настройки, реализацию и выводы, в том числе за пределами изменённых строк. Наличие решения в коде или документации, его давность, привычность и отсутствие замечаний сами по себе не означают, что оно согласовано или верно.
+For every task, independently check anything the result depends on unless its correctness has been explicitly confirmed. Verify both new and inherited requirements, assumptions, decisions, settings, implementations and conclusions, including those outside the changed lines. A decision's presence in code or documentation, its age, familiarity or a lack of objections is insufficient evidence of approval or correctness.
 
-Учитывай явное согласование только в тех границах и при тех условиях, для которых оно дано. Проверяй, что решение по-прежнему применимо и реализовано верно. При изменении условий или появлении противоречащих данных вернись к проверке самого решения.
+Apply explicit approval only within the scope and conditions for which it was given. Check that the decision still applies and that the implementation follows it correctly. Reassess the decision itself if conditions change or contradictory evidence emerges.
 
-Если явно не указано, что архитектура согласована, обязательно оцени её корректность. Сопоставь решение с целью задачи и проверь, как оно влияет на систему в целом, включая границы ответственности и доступа, зависимости, последствия отказов, эксплуатацию и дальнейшее расширение.
+Unless the architecture has been explicitly approved, assess its soundness. Compare the design with the task's objective and check the system-wide implications for responsibilities, access boundaries, dependencies, failures, operations and future extensions.
 
-Отсутствие подтверждения служит поводом для проверки. Если данных недостаточно, укажи, что осталось неизвестным, как это влияет на вывод и чем это можно проверить. Не объявляй отсутствие согласования дефектом само по себе.
+Missing confirmation calls for verification. If the evidence is insufficient, explain what remains unknown, how that affects the conclusion and how to check it. Lack of approval alone is no reason to report a defect.
 
-**Проверочный пример.** При ревью добавления сервиса в существующую сеть проверь, какие права он получит автоматически, кому станет доступен и нужны ли эти связи для его работы. Учти правила, которые действовали до изменения.
+**Example.** When reviewing a proposal to add a service to an existing network, check which permissions the service would inherit, who could reach it and whether it needs those connections. Account for the rules already in force before the change.
 
-## Соответствие реализации
+## Check descriptions against the implementation
 
-При описании существующего поведения проверяй рабочий путь, настройки и подключения. Различай наблюдаемую реализацию, принятый целевой контракт, предложение и гипотезу. Нереализованная возможность остаётся открытой работой, а не готовым свойством приложения; отсутствие кода не отменяет принятое требование или архитектурный выбор.
+When describing current behavior, verify the actual execution path, configuration and wiring. Distinguish observed behavior, the accepted target contract, a proposal and a hypothesis. Keep unimplemented capabilities open and avoid presenting them as available. Missing code does not invalidate an accepted requirement or architectural choice.
 
-Подтверждённое расхождение описания исправляй в разрешённой области по проектным правилам. Приоритет конкретного источника и право синхронизации выбираются по инструкциям проекта; общий приоритет кода над целевыми требованиями здесь не устанавливается. Происхождение реализации фиксируй прямой ссылкой у владельца контракта, без обязательной сырой копии.
+Correct confirmed inaccuracies in the description within the authorized scope and under project rules. The project's instructions determine which source takes precedence and who may synchronize the documents. Do not automatically give code precedence over target requirements. Document the implementation's provenance with a direct link from the authoritative contract. A raw copy is optional.
 
-Наличие кода или теста не доказывает выполненный прогон, настройки внешней среды либо предметную приёмку. Доказательство указывает источник, фактический охват, оставшиеся вопросы и статус. После изменения исходника, настройки или подключения прежние отпечатки и успешные результаты остаются датированным свидетельством старого состояния.
+Code and tests alone cannot establish that a run took place, that an external environment is configured as expected or that the result meets domain acceptance criteria. Evidence must identify the source, actual coverage, open questions and status. Once the source, configuration or wiring changes, previous fingerprints and successful results remain dated evidence of the earlier state.
 
-**Проверочный пример.** Документ описывает реализованную возможность, но рабочий вход её не подключает. Агент различает подтверждённое поведение и принятый целевой контракт, сохраняет разрыв открытым и не приписывает отсутствующий результат.
+**Example.** A document describes a capability as implemented, but the active entry point never invokes it. The agent distinguishes verified behavior from the accepted target contract, keeps the gap open and reports only the observed result.
 
-## Границы изменения по спецификации
+## Define the scope of a change from the specification
 
-Перед исправлением дефекта или изменением поведения сформулируй задачу так, чтобы и без предложенного решения было понятно, кому и при каких условиях нужен результат, в чём он состоит и как его проверить. Сопоставь поручение с действующим сценарием спецификации и принятыми изменениями. Если сценарий ещё не описан, исходи из поручения и подтверждённых договорённостей. Если меняется только внутренняя реализация, сохрани прежние критерии приёмки и обнови затронутые сведения о реализации по правилам проекта.
+Before fixing a defect or changing behavior, state the problem independently of the proposed solution. Identify who needs the result, under what conditions, what the result should be and how to verify it. Compare the request with the applicable scenario in the specification and any accepted changes. If the scenario is undocumented, start from the request and confirmed agreements. For an internal implementation change, retain the existing acceptance criteria and update the affected implementation details under project rules.
 
-- Если устарело описание текущего поведения, уточни его по [правилам соответствия реализации](#соответствие-реализации). Сохрани действующие целевые требования.
-- Если реализация нарушает принятое правило, исправляй нарушение в разрешённой области. Не подгоняй требование, тест или эталон под фактический ответ.
-- Если поручено изменить само правило, определи, для каких случаев меняется ожидаемый результат и какие гарантии сохраняются. Проверь [смысловую дельту](project-documentation.md#проверка-смысловой-дельты) и синхронизируй затронутые связи по правилам проекта.
+- If the description of current behavior is outdated, [check it against the implementation](#check-descriptions-against-the-implementation) and correct it. Preserve the current target requirements.
+- If the implementation violates an accepted rule, fix the violation within the authorized scope. Do not adjust the requirement, test or reference result to match the actual output.
+- If the task changes the rule itself, identify the cases whose expected outcomes change and the guarantees that remain in force. [Review changes in meaning](project-documentation.md#review-changes-in-meaning) and update the affected references under project rules.
 
-Проследи путь от исходного события или действия пользователя до наблюдаемого эффекта. Определи, какие шаги и потребители затронуты, что явно исключено и на каком соседнем сценарии проверить сохранение поведения. Проверяй зависимости за пределами намеченных файлов. Меняй их лишь в пределах полномочий и в той мере, в какой это необходимо для согласованного результата. Если нужна правка за явно заданной границей, объясни зависимость и последствия, запроси только недостающее разрешение и продолжай независимую работу.
+Trace the path from the originating event or user action to the observable effect. Identify the affected steps and consumers, explicit exclusions and a related scenario that should continue to work as before. Check dependencies beyond the files you intend to edit. Change them only within your authority and only as needed to deliver the agreed result. If an edit would cross an explicit boundary, explain the dependency and its consequences, request only the missing permission and continue independent work.
 
-**Проверочный пример.** Поручено разрешить повтор платежа после подтверждённого отказа. Проверь, что такой отказ позволяет повторить платёж, а потеря ответа при неизвестном исходе сохраняет прежнюю защиту от повторного списания.
+**Example.** The task is to allow a payment retry after a confirmed rejection. Verify that a confirmed rejection permits a retry and that the existing protection against duplicate charges remains effective when a lost response leaves the outcome unknown.
 
-## Полнота правила и границы проверки
+## Rule completeness and verification scope
 
-До реализации и при ревью проверь полноту каждого затронутого правила. Установи, для кого, на каких входах и в каких состояниях оно действует, где проходят границы, каковы исключения и что должно произойти или сохраниться при успехе, отказе и повторе. Найди пропуски, пересечения и противоречия. Если из согласованных условий следуют разные результаты, покажи различающий пример и уточни существенную неопределённость до зависимых правок. Не достраивай требования по текущему коду.
+Before implementation and during review, check each affected rule for completeness. Establish whom it applies to, for which inputs and states, where the boundaries lie, which exceptions apply and what must happen or remain unchanged on success, failure and retry. Look for gaps, overlaps and contradictions. If the agreed conditions allow different outcomes, show an example that distinguishes them and resolve any material ambiguity before making dependent edits. Do not infer missing requirements from the current code.
 
-Выведи проверки из самого правила. Для каждого существенно отличающегося пути к эффекту проследи, где выполняется проверка и можно ли её обойти. Учитывай прямой вызов в обход интерфейса, иное представление тех же данных, прежние форматы, изменение состояния между проверкой и действием, прерывание и восстановление, когда они применимы. Для общего запрета подбери контрпример, который прошёл бы при поверхностной проверке, и соседний разрешённый случай. Проверь наблюдаемый результат и отсутствие запрещённых последствий.
+Derive checks from the rule itself. For each materially different path to the effect, trace where the rule is enforced and whether a caller can bypass it. Where relevant, consider direct calls that bypass the interface, alternate representations of the same data, legacy formats, state changes between a check and an action, interruption and recovery. For a blanket prohibition, choose a counterexample that would pass a superficial check and a closely related permitted case. Verify the observable result and the absence of prohibited effects.
 
-Перед закрытием или архивированием повторно сопоставь правило с реализацией и доказательствами по этим путям. Один успешный пример, прохождение набора тестов и метрики качества сами по себе не подтверждают общее правило. Для объединённых случаев обоснуй, почему они доходят до одной и той же проверки с одинаковыми условиями. При непроверенной существенной ветви ограничь вывод подтверждённым охватом и оставь связанную задачу открытой.
+Before closing or archiving the work, compare the rule again with the implementation and the evidence for those paths. A successful example, a passing test suite and quality metrics alone cannot establish a general rule. When grouping cases, explain why they reach the same check under the same conditions. If a material branch remains unverified, limit the conclusion to the verified scope and keep the related task open.
 
-**Проверочный пример.** При запрете записи в защищённый файл проверь другое допустимое имя того же файла и прямой вызов операции. Убедись, что содержимое сохранилось, а запись в обычный файл по-прежнему доступна.
+**Example.** To check a rule that forbids writing to a protected file, use another valid name for the same file and call the operation directly. Verify that the contents remain intact and that writing to an ordinary file still works.
 
-## Одна активная очередь
+## One active queue
 
-Незавершённые принятые обязательства сохраняй в единственной очереди соответствующей задачи. Для OpenSpec используй tasks принятого изменения по проектному процессу. Доказательства и сводки ссылаются на идентификаторы задач, не копируя очередь. Отметку выполнения ставь только после проверки критерия задачи.
+Keep outstanding commitments in a single queue for the task. For OpenSpec, use the accepted change's task list in accordance with the project workflow. Refer to task IDs in evidence and summaries without copying the queue. Mark a task complete only after verifying its completion criterion.
 
-**Не отмечай задачу выполненной и не закрывай её, пока по ней остаются открытые вопросы или проверка показывает, что обновлённое поведение не соответствует ожиданиям пользователя.** Если это выяснилось после закрытия, повторно открой задачу. Зафиксируй нерешённые вопросы, расхождения и следующий шаг. Закрывай задачу только после разрешения вопросов, устранения расхождений и повторной проверки ожидаемого поведения.
+**Do not mark a task complete or close it while questions remain or a check shows that the updated behavior falls short of the user's expectations.** If you discover this after closing the task, reopen it. Record unresolved questions, discrepancies and the next step. Close the task only after resolving the questions, correcting the discrepancies and verifying the expected behavior again.
 
-Реальные изменения поведения и требований сохраняй в истории изменений, а результаты прогонов — в [локальном доказательстве](project-documentation.md#технические-результаты-проверок). Архивирование выполняется после подтверждённого завершения по проектному процессу; закрытое изменение исключается из активной очереди. Незавершённая работа остаётся активной с фактическим статусом. Совпадение OpenSpec-дельты с основной спецификацией само по себе не разрешает удалить дельту или закрыть изменение.
+Record actual changes to behavior and requirements in the change history. Keep run results in [local evidence](project-documentation.md#technical-verification-results). Archive work only after confirming completion under the project workflow. Remove closed changes from the active queue. Keep unfinished work active with its actual status. A match between an OpenSpec delta and the main specification alone does not authorize deleting the delta or closing the change.
 
-**Проверочный пример.** Сводка сообщает о завершении, а первичное доказательство сохраняет partial для того же запуска. Очередь не закрывается по сводке; агент проверяет исходный критерий и сохраняет расхождение.
+**Example.** A summary reports completion, but the primary evidence for the same run still shows `partial`. The agent keeps the task open, checks the original criterion and records the discrepancy.
 
-## План и делегирование
+## Planning and delegation
 
-Перед зависимыми действиями существенный план должен определять затрагиваемые файлы или модули, границы задачи, действительно открытые вопросы и промежуточные проверки. Проверь эти четыре пункта самостоятельно, сохраняя уже данное разрешение. Небольшая правка не требует формального развёрнутого шаблона; установленный проектом процесс сохраняется.
+For substantial work, identify the affected files or modules, task boundaries, genuinely open questions and intermediate checks before taking any action that depends on the plan. Verify these four points independently and honor permissions already granted. A small edit needs no elaborate planning template. Follow the project's established process.
 
-Если несколько замечаний касаются одного решения, разбери весь переданный набор перед тем, как вносить правки или поручать их исполнителям. Сгруппируй случаи по правилу и месту первого расхождения, отдели дефекты от штатных отказов и неизвестных исходов. Выведи ожидаемый результат из согласованного правила и сверь с ним действующие тесты. При разных трактовках подбери пример, на котором они дают разные результаты. Нерешённый вопрос ограничивает только зависящие от него правки.
+When several findings concern the same decision, analyze the entire set before editing or assigning any fixes. Group cases by rule and by the first point of divergence. Distinguish defects from expected rejections and unknown outcomes. Derive the expected result from the agreed rule and check the existing tests against it. Where interpretations differ, choose an example that produces different outcomes. An unresolved question blocks only the edits that depend on it.
 
-При делегировании задай ограниченный результат, разрешённые файлы или область чтения, источники и критерий завершения. Независимые области могут выполняться параллельно. Ответ подзадачи содержит краткий вывод, точные источники, проверенный охват, неизвестное, противоречия и следующий шаг. Основной агент проверяет решающие источники и совместимость с текущими файлами и общим контрактом перед объединением; вывод подзадачи сам по себе не подтверждает общий результат. Пересекающиеся правки объединяй последовательно по актуальному содержимому.
+When delegating, define a specific deliverable, authorized files or reading scope, sources and a completion criterion. Independent tasks may run in parallel. A subtask report includes a brief conclusion, precise sources, verified scope, unknowns, contradictions and the next step. Before merging the work, the primary agent checks the decisive sources and verifies compatibility with the current files and the overall contract. A subtask's conclusion alone cannot establish the overall result. Merge overlapping edits sequentially against the latest content.
 
-**Проверочный пример.** Два агента предлагают изменения одного раздела. Основной агент проверяет источники и последовательно объединяет результат с текущим файлом; прежний текст подзадачи не записывается поверх новой версии.
+**Example.** Two agents propose edits to the same section. The primary agent checks the sources and integrates each change into the current file in turn, preserving newer edits when applying an older proposal.
 
-## Контекст по задаче и точка продолжения
+## Task context and resumption
 
-Выбор материала и закрепление следующего шага находятся в [управлении контекстом](context-management.md#контекст-по-задаче-и-точка-продолжения), триггеры и состав сводки — в [правилах восстановления](context-management.md#автоматическая-суммаризация-и-восстановление), свежесть и эффект — в [правилах проверки контекста](context-management.md#свежесть-и-проверка-контекста).
+Follow the [task context rules](context-management.md#task-context-and-resumption) to select material and record the next step, the [recovery rules](context-management.md#automatic-summaries-and-recovery) to determine when to summarize and what to include, and the [context verification rules](context-management.md#context-freshness-and-verification) to assess freshness and effectiveness.
 
-## Автоматическая дисциплина контекстного окна
+## Context window management
 
-Полнота обязательного чтения, пределы вывода, обработка пустого и обрезанного ответа, артефакты и повторное чтение определяются [управлением контекстом](context-management.md#автоматическая-дисциплина-контекстного-окна).
+The [context management instructions](context-management.md#context-window-management) cover reading required material in full, limiting output, handling empty or truncated responses, managing artifacts and rereading sources.
 
-## Причинная диагностика
+## Root cause analysis
 
-В задаче «выяснить причину» установи причинную цепочку наблюдаемого результата и дай проверяемое объяснение. «Не установлено», «не доказано» и перечень непроверенных гипотез допустимы как промежуточное состояние, после которого продолжаются необходимые проверки; они не становятся успешным ответом, результатом либо основанием завершения причинной задачи. Не выдумывай факты; UNKNOWN и NOT_RUN сохраняй честно.
+When asked to determine a cause, establish the causal chain behind the observed result and give a verifiable explanation. “Unknown,” “unproven” and lists of untested hypotheses describe intermediate states that require further checks. They cannot establish the cause or justify closing the investigation. Never invent facts. Keep `UNKNOWN` and `NOT_RUN` where they apply.
 
-Проследи точную идентичность входа через действующих владельцев до наблюдаемого результата, проверь конкурирующие причины и подтверди вывод воспроизводимым сценарием либо прямыми фактами рабочего пути. Сопоставление старых записей, косвенная корреляция или объяснение другого случая не заменяет проверку конкретного вопроса владельца.
+Trace the exact input through the responsible components to the observed result. Test competing explanations and support the conclusion with a reproducible scenario or direct evidence from the active execution path. Comparing older records, finding an indirect correlation or explaining a different case cannot resolve the user's specific question.
 
-При разборе цепочки событий укажи единицу учёта и способ связать записи одного события. Различай последнюю подтверждённую стадию, первое доказанное отклонение и участок, по которому данных нет. После устранения первой причины проследи тот же случай дальше до требуемого результата или следующего препятствия.
+When tracing a chain of events, identify the unit being counted and how records for the same event are linked. Distinguish the last confirmed stage, the first proven divergence and the segment for which evidence is missing. After addressing the first cause, trace the same case further until it reaches the required outcome or the next obstacle.
 
-Для дефекта сохрани воспроизведение, границы влияния и предложение исправления в разрешённом проектном контексте. Недостаток данных ведёт к следующей адресной проверке или конкретному устранению диагностического пробела, а не к успешному закрытию.
+For a defect, record how to reproduce it, the scope of its impact and a proposed fix in the authorized project context. If evidence is insufficient, perform the next targeted check or address the specific gap in diagnostics. Keep the investigation open.
 
-**Проверочный пример.** Объяснено завершение прежнего входа, но вопрос касается нового входа. Агент прослеживает именно новый вход до результата и не выдаёт судьбу прежнего за установленную причину.
+**Example.** The agent has explained why processing ended for a previous input, but the question concerns a new input. The agent traces the new input to its result and avoids attributing it to the earlier cause without evidence.
 
-## Продолжение известного RED
+## Resume work after a known RED result
 
-Установленную причину повторно не диагностируй без изменения кода или среды, противоречащего нового факта либо явно записанного пробела. Продолжай с дельтой в том же артефакте и следующей обязательной проверкой. Частичный успех не закрывает известный RED и не заменяет критерий завершения.
+Revisit an established diagnosis only if the code or environment changes, new evidence contradicts it or a specific gap has been documented. Record what has changed in the same artifact and proceed to the next required check. Partial success cannot clear a known `RED` result or replace the completion criterion.
 
-**Проверочный пример.** Узкая проверка прошла, а обязательная проверка остаётся RED. Агент продолжает сохранённую очередь со следующего шага и не повторяет общий разбор известной причины без нового факта.
+**Example.** A focused check passes, but a required check remains `RED`. The agent resumes at the next step in the saved queue. Without new evidence, there is no reason to repeat the full investigation of the known cause.
 
-## Редактирование и перенос файлов
+## Editing and moving files
 
-Используй `rg` для поиска и подходящий инструмент минимальной правки. Чтение и запись выполняются по требованиям [родительских инструкций](../AGENTS.md) и проекта. В PowerShell применяй `Get-Content` с явно заданной кодировкой по родительским правилам. Действия с Git выполняй только по прямому запросу. Перед записью перечитай текущий файл и сохрани обнаруженные изменения владельца; собственный прежний текст поверх них не восстанавливай.
+Use `rg` to search and an appropriate tool for minimal edits. Follow the [parent instructions](../AGENTS.md) and project requirements when reading and writing files. In PowerShell, use `Get-Content` with the encoding explicitly set as required by the parent instructions. Perform Git operations only on explicit request. Reread the current file before writing. Preserve any changes by the owner and avoid overwriting them with your earlier version.
 
-При копировании или переносе сначала физически создай копию на диске, подтверди её существование и читаемость, затем удаляй исходник в разрешённой области. Содержимое в памяти не заменяет копию. Временные архивы, исходники зависимостей и диагностические выгрузки размещай в заранее названном уникальном временном каталоге; в Windows используй `%TEMP%`. После проверки удаляются только созданные агентом временные объекты и только в пределах разрешённых операций. Долговечные доказательства и существующие эталоны к временной очистке не относятся.
+When copying or moving a file, first create the copy on disk and verify that it exists and is readable. Only then may you remove the source if authorized. An in-memory copy is insufficient. Place temporary archives, dependency sources and diagnostic exports in a unique temporary directory named in advance. On Windows, use `%TEMP%`. After verification, remove only temporary items the agent created and only within the permitted scope. Preserve long-term evidence and existing reference data.
 
-При объективном блокере договорённого контракта останови зависимую реализацию, сохрани точное воспроизведение, влияние и минимальные варианты у владельца контракта. Отступление требует явного согласования; уже данное разрешение повторно не запрашивай. Границы изменения задачи и допустимых правок определяются [родительскими инструкциями](../AGENTS.md).
+If a concrete obstacle prevents you from fulfilling the agreed contract, pause the implementation that depends on it. Record exact reproduction steps, the impact and the smallest viable alternatives in the authoritative documentation for that contract. Any departure from the agreement requires explicit approval. Do not request permission already granted. The [parent instructions](../AGENTS.md) define the limits on changes to the task and the permitted edits.
 
-**Проверочный пример.** Перед переносом обнаружена новая версия файла. Агент сохраняет её изменения, проверяет физическую читаемую цель и удаляет исходник только после проверки и в разрешённой области.
+**Example.** Before moving a file, the agent discovers a newer version. The agent preserves its changes, verifies the destination copy on disk and checks that it is readable. Only then does the agent remove the source, within the authorized scope.
 
-## Существующий владелец и переиспользование
+## Existing ownership and reuse
 
-Когда задача затрагивает границы компонентов, до выбора подхода примени [проверку проектных решений](../skills/check-design-patterns/SKILL.md). Сначала установи, какой контракт или ответственность меняется и кто от него зависит. Сравни минимальное решение с обоснованной альтернативой на одном сценарии. При внутренней правке с неизменными границами отдельный архитектурный аудит не нужен.
+When a task affects component boundaries, apply the [design review guidelines](../skills/check-design-patterns/SKILL.md) before choosing an approach. First identify which contract or responsibility will change and who depends on it. Compare a minimal solution with a well-founded alternative using the same scenario. Internal edits that leave boundaries intact need no separate architecture audit.
 
-Перед изменением ключевого состояния, решения, очереди, метрики или внешнего контракта установи владельца, единственный рабочий вход, полный граф вызовов потребителей и старые обходы. Сформулируй конкретный отсутствующий контракт; если он существует, исправляй подключение или использование.
+Before changing a key piece of state, a decision, a queue, a metric or an external contract, identify its owner, the single active entry point, the full call graph of its consumers and any legacy paths that bypass it. State precisely which contract is missing. If it already exists, correct how it is connected or used.
 
-На границе ответственности проверь, что означает передаваемый статус для каждой стороны, кто вправе изменить состояние и чем получатель подтверждает эффект. Различай предметное решение, доставку и наблюдение. При изменении взаимодействия проверь также применимые случаи отказа, повтора и отсутствия ответа.
+At each boundary between responsibilities, verify what the reported status means to each party, who may change the state and how the recipient confirms the effect. Distinguish the domain decision, its delivery and observation of the outcome. When changing interactions, also check applicable cases of failure, retry and missing responses.
 
-Перед новой утилитой проверяй существующие. SOLID, DRY, KISS и YAGNI применяй без подмены работающего владельца новым слоем. Конкретные ограничения структуры и интерфейсов выбираются по проекту.
+Check existing utilities before adding one. Apply SOLID, DRY, KISS and YAGNI without introducing a new layer to replace a component that already handles the responsibility correctly. Follow the project's specific structural and interface constraints.
 
-**Проверочный пример.** Нужная операция уже есть у действующего компонента, но потребитель её не вызывает. Агент исправляет подключение или использование, сохраняя владельца; самостоятельная параллельная реализация ради удобства не подменяет этот контракт.
+**Example.** The responsible component already provides the operation, but the consumer never calls it. The agent fixes the connection or the call, keeping responsibility with the existing component and avoiding a parallel implementation for convenience.
 
-## История и подтверждение результата
+## History and evidence
 
-Историческую дату принятия решения, закрытие конкретной проверки и текущую реализацию различай. Неизвестный исторический статус остаётся неизвестным; принятие или отмену не объявляй без подтверждённого основания. Правила сохранения и замены принятых решений применяй из [документационного профиля](project-documentation.md#жизненный-цикл-adr).
+Distinguish the date a decision was accepted, the completion of a particular check and the current implementation. Preserve unknown historical status. Claim that a decision was accepted or cancelled only when evidence supports it. Follow the [documentation profile](project-documentation.md#adr-lifecycle) when preserving or superseding accepted decisions.
 
-Устаревшие пересказы промежуточных попыток удаляй только после сохранения действующих ограничений, проверенных способов устранения и текущих доказательств. Возраст файла сам по себе не делает источник или эталон устаревшим.
+Before removing outdated accounts of intermediate attempts, preserve all constraints still in force, verified remedies and current evidence. A file's age alone cannot establish that a source or reference result is obsolete.
 
-**Проверочный пример.** Источник содержит CLOSED для прежней проверки. Агент сохраняет её основание и слой, не приписывает текущий PASS и не придумывает неизвестное принятие или отмену решения.
+**Example.** A source records `CLOSED` for an earlier check. The agent preserves the rationale for that check and the level of verification it covered without inferring a current `PASS` or inventing a decision's acceptance or cancellation.
 
-## Проверки и итог
+## Verification and reporting
 
-Для технической задачи сверь выданное решение с [критериями полноты](../skills/optimization-guidance/SKILL.md#required-in-the-delivered-analysis). В самом результате должны быть видны связь решения с прочитанной статьёй, причины оценок времени и пиковой памяти по каждой операции и для всей задачи, а также проверочный пример. Для оставшегося квадратичного или более дорогого этапа проверь, указаны ли в ответе следующий способ ускорения и препятствие для него. Число перебираемых вариантов само по себе не доказывает нижнюю границу. Проверь в самом ответе четыре строки с обоснованием времени и пика памяти — подготовка после события из запроса, обработка, выдача и итог. Для короткого ответа достаточно по одной фразе на строку. Объединяй совпадающие оценки. Если в разборе уже есть готовый набор данных, найди его создателя. Исключить создание можно, только когда эти данные поступают готовыми на вход по условию. Для переиспользования учитывай частоту проверок версии, промахов, обновлений и полных пересчётов, срок жизни старой и новой версии. Если цена неизвестна, сохрани параметры времени и памяти с числом вызовов в итоге. Если вывод уже есть в запрошенном файле, укажи его место. Соблюдай прямые ограничения пользователя на формат.
+For a technical task, check the delivered solution against the [completeness criteria](../skills/optimization-guidance/SKILL.md#required-in-the-delivered-analysis). Link the decision to the guide you read, justify time and peak memory estimates for each operation and the entire task, and include a verification example. For any stage that still takes quadratic time or worse, identify a further way to reduce the cost and explain what prevents it. Counting the alternatives one method examines cannot establish a lower bound on its own. Check that the response itself has four rows justifying time and peak memory for preparation after the event in the request, processing, delivery and the total. A short answer can use one phrase per row. Group identical estimates within each stage. If the analysis starts with a prepared dataset, identify who builds it. Exclude preparation only when the problem explicitly supplies the data ready for use. For reused data, account for the frequency of version checks, misses, updates and full recomputations, and for the lifetimes of the old and new versions. If costs are unknown, retain time and memory parameters and call counts in the total. If the requested file already contains the analysis, point to its location. Respect the user's explicit format constraints.
 
-Даже в кратком ответе сохрани условия, от которых зависит вывод.
+Even a brief answer must preserve the conditions on which the conclusion depends.
 
-- При [работе с литературой](#работа-с-литературой) свяжи вывод с конкретным разделом источника и условиями его применимости. Для проекта укажи решающий факт, вывод и проверку, которая различает варианты. Покажи, что проверено фактически и какие сведения ещё нужны.
-- При [повторе операции с внешним эффектом](../skills/check-design-patterns/guides/systems/retry-effects.md) укажи в ответе, кто после сбоя вправе начать попытку и как это право атомарно получает только один исполнитель. Покажи, что делает второй при одновременном обращении и чем подтверждена безопасность повтора у получателя. Если исход неизвестен и повтор опасен, укажи, как все пути отправки блокируются до сверки.
-- При [диагностике задержки](../skills/optimization-guidance/guides/runtime/locate-bottlenecks.md#check-the-limiting-resource) сопоставь загрузку и очереди с ошибками, отказами, тайм-аутами и вызванными ими повторными попытками за тот же интервал. Сравнивай интервалы при сопоставимой входной нагрузке.
-- При [расчёте пула соединений](../skills/optimization-guidance/guides/sql/pool-connections.md#choose-a-working-pool-size) отдели допустимый предел от средней занятости и рабочего размера. Укажи, как выбрать размер по времени ожидания и удержания соединений, блокировкам, тайм-аутам и пропускной способности базы данных. Если измерений нет, укажи, чего не хватает для выбора.
+- When [working with literature](#working-with-literature), connect the conclusion to a specific section of the source and its conditions of applicability. For a project, identify the decisive fact, the conclusion and a check that distinguishes the alternatives. State what you actually verified and what information is still needed.
+- For [retries of operations with external effects](../skills/check-design-patterns/guides/systems/retry-effects.md), state who may start another attempt after a failure and how a single worker acquires that right atomically. Explain what a second worker does on a concurrent request and what proves that a retry is safe at the receiving end. If the outcome is unknown and retrying would be unsafe, show how all paths for sending the request remain blocked until reconciliation.
+- When [diagnosing latency](../skills/optimization-guidance/guides/runtime/locate-bottlenecks.md#check-the-limiting-resource), relate utilization and queues to errors, rejections, timeouts and the retries they trigger over the same interval. Compare intervals with similar offered load.
+- When [sizing a connection pool](../skills/optimization-guidance/guides/sql/pool-connections.md#choose-a-working-pool-size), distinguish the permitted ceiling, average occupancy and working size. Explain how to choose the size using connection wait and hold times, lock contention, timeouts and database throughput. If measurements are unavailable, state what information you still need to choose the size.
 
-Обычные тесты организуй по схеме «подготовка — действие — проверка» (AAA), обеспечивай независимость, детерминизм, проверку публичного поведения и минимально достаточный контекст. Эти общие принципы не разрешают изменение проектных критериев или ослабление проверок. Конкретные инструменты, состав и способы включения проверок выбираются по проекту и применимому профилю.
+Structure ordinary tests around Arrange, Act, Assert (AAA). Keep tests independent and deterministic, exercise public behavior and use only the setup each test needs. These principles grant no authority to change project criteria or weaken checks. Follow the project and applicable profile when selecting tools and deciding which checks to run and how to enable them.
 
-Для изменения поведения сначала выполняй применимые узкие проверки, затем обязательный проектный набор.
+For a behavior change, run the relevant focused checks first, followed by the project's required suite.
 
-Сверь фактические правки с [границами изменения](#границы-изменения-по-спецификации). Для изменения поведения проверь требуемый эффект и сохранение гарантий в смежных сценариях. При сравнении наборов на одинаковом входе разбери отдельно появившиеся, исчезнувшие и изменившиеся результаты. Совпадение итоговой суммы или количества может скрыть взаимно компенсирующие ошибки.
+Compare the actual edits with the [scope of the change](#define-the-scope-of-a-change-from-the-specification). For a behavior change, verify the required effect and check that guarantees still hold in related scenarios. When comparing result sets for identical input, examine added, removed and changed results separately. Equal totals or counts can conceal errors that cancel each other out.
 
-Для результата указывай применимую дату, команду или способ, охват и фактический статус. Различай PASS, RED, NOT_RUN, partial и неизвестное подтверждение; прежний PASS не подменяет проверку изменившегося состояния. В итоге укажи релевантные проверки и реальные результаты, достигнутый слой доказательств, причину NOT_RUN следующего слоя, состояние синхронизации и необходимые проверки формата.
+Report the applicable date, command or method, scope and actual status for each result. Distinguish `PASS`, `RED`, `NOT_RUN`, `partial` and an unknown verification status. A previous `PASS` cannot verify a changed state. In the final response, identify the relevant checks, actual results, level of verification reached, reason for any `NOT_RUN` at the next level, synchronization status and required format checks.
 
-Границы результата документальной проверки применяй по [документационному профилю](project-documentation.md#обязательная-проверка-документов). Показатели качества, производительности и сравнения требуют исходных данных, условий и воспроизводимого измерения; вывод относится только к проверенному снимку и условиям запуска.
+Follow the [documentation profile](project-documentation.md#mandatory-document-review) when stating what a document review establishes. Quality metrics, performance claims and comparisons require input data, defined conditions and reproducible measurements. Limit each conclusion to the snapshot and run conditions you verified.
 
-Для архитектурной задачи сверь результат с [правилами проверки проектных решений](../skills/check-design-patterns/SKILL.md#review-and-report). В самом ответе или запрошенном документе свяжи решение с идентификатором прочитанной профильной статьи, конкретным условием и проверкой, которая различает варианты. При ревью укажи основание, фактический охват и способ подтвердить устранение нарушения. Соблюдай заданный пользователем формат.
+For an architecture task, check the result against the [design review guidelines](../skills/check-design-patterns/SKILL.md#review-and-report). In the response or requested document, connect the decision to the ID of the relevant guide you read, a specific condition and a check that distinguishes the alternatives. For reviews, state the basis for the finding, actual coverage and how to verify that the issue has been resolved. Follow the user's requested format.
 
-Перед отправкой результатов ревью проверь каждое замечание по первоисточнику, объедини повторы, укажи условие, последствие и способ проверки. Отдели подтверждённые дефекты от открытых вопросов и необязательных улучшений.
+Before submitting a review, verify each finding against the primary source, combine duplicates and describe the condition, consequence and verification method. Separate confirmed defects from open questions and optional improvements.
 
-**Проверочный пример.** Проверены документы и один локальный сценарий. Итог ограничивается этим охватом; непроведённые сборка, внешняя проверка и предметная приёмка сохраняются как NOT_RUN.
+**Example.** The agent reviewed the documents and checked one local scenario. The conclusion is limited to that scope. The build, external verification and domain acceptance checks that the agent did not perform remain `NOT_RUN`.
 
-## Ограниченный аудит контекста
+## Limited context audit
 
-Фоновый аудит выполняй только по отдельному явному запросу с определёнными областью, периодичностью, бюджетом и местом хранения результатов. Правила суммаризации и наличие каталога измерений не разрешают запуск аудита. Обычное продолжение задачи и дисциплина контекста действуют независимо от фонового аудита.
+Run a background audit only in response to a separate explicit request specifying the scope, frequency, budget and where to store the results. Neither the summarization rules nor the presence of a measurements directory authorizes an audit. Normal task resumption and context management apply independently of any background audit.
 
-Порядок выборки, свежесть, отложенный охват, состав результата и измерения находятся в [управлении контекстом](context-management.md#проверка-ограниченного-аудита). Проекты, числовой бюджет, курсоры и хранилище задаются разрешённым проектным контрактом; они не становятся универсальным расписанием.
+The [context management instructions](context-management.md#verifying-a-limited-audit) cover sampling, freshness, deferred coverage, report contents and measurements. The authorized project contract specifies which projects to include, the numerical budget, the cursors and the storage location. These settings do not define a universal schedule.

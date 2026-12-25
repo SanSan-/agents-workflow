@@ -121,10 +121,10 @@ class BroadcastTests(unittest.TestCase):
     def test_terminal_without_reader_and_reconnect(self):
         log = Log(5, 4)
         log.publish("a")
-        log.publish("яя")
-        self.assertEqual([(2, "яя".encode("utf-8"))], log.resume(1))
+        log.publish("éé")
+        self.assertEqual([(2, "éé".encode("utf-8"))], log.resume(1))
         with self.assertRaises(ValueError):
-            log.publish("яяя", terminal=True)
+            log.publish("ééé", terminal=True)
         self.assertEqual(2, log.seq)
         log.publish("done", terminal=True)
         log.connections["client"] = 2

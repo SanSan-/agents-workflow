@@ -1,4 +1,4 @@
-"""Только чтение. Структура и места для смысловой проверки требований OpenSpec."""
+"""Check OpenSpec structure and flag requirements for manual review without modifying files."""
 
 import argparse
 import re
@@ -11,18 +11,21 @@ HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 FENCE = re.compile(r"^ {0,3}(\x60{3,}|~{3,})(.*)$")
 STEP = re.compile(r"^\s*(?:[-*+]\s+)?(?:\*\*)?(WHEN|THEN)\b(?:\*\*)?\s*:?\s*(.*)$")
 ROLES = {
-    "поведение": r"\b(?:поведени|behavior|возвраща|отклоня|запрещ|допуска|сохраня|переда|принима|отправля|публику|выда[её]|returns?|rejects?|sends?|stores?|accepts?)",
-    "архитектура": r"\b(?:architecture|архитектур|владел|принадлеж|модул(?:ь|я|ем|ю|е|и|ей|ях|ям|ями)\b|компонент|интерфейс|слой\b|owner\b|module\b|component\b|interface\b)",
-    "алгоритм": r"\b(?:алгоритм|вычисл|формул|сортир|итераци|псевдокод|пошагов|algorithm|calculat|sorts?\b|iterate)",
-    "история": r"\b(?:(?:ранее|раньше|прежде) (?:было|использовал|работал|применял|действовал|хранени)|истори[яию] решени|изначально|по решению (?:владельца|команды|от \d)|было решено|решили\b|заменили|previously\b|used to\b|we decided\b|originally\b)",
-    "исключение": r"\b(?:кроме\b|за исключением|исключени|только если|если же\b|иначе\b|исключая|unless\b|except\b|otherwise\b)",
-    "проверка": r"\b(?:тестир|тест(?:ы|а|ов|ом|е)?\b|запусти\w* (?:команд|проверк|тест)|запускать тест|тестов\w+ (?:запуск|прогон)|pytest|mvn\b|junit|test[s]?\b|testing\b)",
-    "приёмка": r"\b(?:при[её]мк|критери\w+ (?:закрытия|успеха|завершения)|финансов\w+ результат|денежн\w+ итог|pnl\b|acceptance\b|profit\b)",
+    "behavior": (
+        r"\b(?:behaviou?rs?|returns?|rejects?|forbids?|allows?|stores?|saves?|pass(?:es)?|"
+        r"accepts?|sends?|publish(?:es)?|issues?)\b"
+    ),
+    "architecture": r"\b(?:architectur\w*|owners?|ownership|owns?|belongs?|modules?|components?|interfaces?|layers?)\b",
+    "algorithm": r"\b(?:algorithms?|calculat\w*|computes?|formulas?|sort(?:s|ing)?|iterat\w*|pseudocode|step[- ]by[- ]step)\b",
+    "history": r"\b(?:previously|used to|we decided|originally|formerly|decision history|it was decided|we replaced|by decision of)\b",
+    "exception": r"\b(?:unless|except|exceptions?|only if|otherwise|excluding|apart from)\b",
+    "testing": r"\b(?:tests?|testing|(?:run|execute) (?:the )?(?:command|checks?)|pytest|mvn|junit)\b",
+    "acceptance": r"\b(?:acceptance|(?:success|completion|closure) criteria|financial results?|monetary totals?|pnl|profit)\b",
 }
 
 
 def markup(lines):
-    """Не интерпретировать заголовки и шаги внутри примеров кода."""
+    """Ignore headings and steps inside fenced code blocks."""
     fence = None
     for index, line in enumerate(lines):
         marker = FENCE.match(line)
@@ -60,26 +63,26 @@ def categories(text):
 
 
 def signals(text, roles):
-    """Подсказки для чтения, включая короткие блоки. Решение принимает рецензент."""
-    if len(roles) >= 3 or ("история" in roles and len(roles) >= 2) or (
-        "проверка" in roles and roles & {"поведение", "приёмка", "алгоритм", "архитектура"}
-        and re.search(r"\b(?:запусти|перед |выполни|провед|команд|прогон|run |execute |pytest|mvn)", text, re.I)
+    """Suggest passages to review, including short ones. Leave the decision to the reviewer."""
+    if len(roles) >= 3 or ("history" in roles and len(roles) >= 2) or (
+        "testing" in roles and roles & {"behavior", "acceptance", "algorithm", "architecture"}
+        and re.search(r"\b(?:run|before|execute|perform|command|pytest|mvn)\b", text, re.I)
     ):
         yield " + ".join(sorted(roles))
     if len(set(re.findall(r"\x60[1-5]\d\d\x60", text))) >= 3:
-        yield "проверить независимые исходы"
+        yield "check for independent outcomes"
     if any(len(line) > 500 and re.match(r"^\s*[-*+]\s+\*\*(?:WHEN|THEN|AND)\*\*", line)
            for line in text.splitlines()):
-        yield "длинный шаг — проверить, нет ли нескольких условий"
+        yield "long step — check for multiple conditions"
 
 
 def conditional_failure(steps):
-    """Отличать общий отказ для нескольких операций от перечня граничных значений."""
-    choices = any(re.search(r"\b(?:или|либо|or)\b", value, re.I)
+    """Distinguish a failure shared by several operations from a list of boundary values."""
+    choices = any(re.search(r"\bor\b", value, re.I)
                   for kind, value in steps if kind == "WHEN")
     return choices and any(
-        re.search(r"(?:^|[.!?]\s+)(?:при (?:расхождении|несовпадении|ошибке|отказе|конфликте)\b"
-                  r"|если [^.]*?\bне совпад|on (?:a )?(?:mismatch|failure|error)\b|if [^.]*?\bfails\b)", value, re.I)
+        re.search(r"(?:^|[.!?]\s+)(?:on (?:an? )?(?:mismatch|failure|error|conflict)\b"
+                  r"|if [^.]*?\b(?:fails?|does not match|do not match)\b)", value, re.I)
         for kind, value in steps if kind == "THEN"
     )
 
@@ -98,7 +101,7 @@ def inspect_file(path, stats, query):
 
     def report(line, kind, message):
         stats[kind] += 1
-        if not query or kind != "разбор" or line in matched:
+        if not query or kind != "review" or line in matched:
             print(f"{path}:{line} [{kind}] {message}")
 
     for (start, kind, title), (end, following, _) in zip(blocks, blocks[1:]):
@@ -119,45 +122,45 @@ def inspect_file(path, stats, query):
             scenarios = set()
             key = group, title
             if key in requirements or not re.fullmatch(r"Requirement:\s*\S.*", title):
-                report(pos, "ошибка", f"повтор или неверный заголовок {title}")
+                report(pos, "error", f"duplicate or invalid heading: {title}")
             requirements[key] = pos, scenarios
-            stats["требования"] += 1
-            stats["максимум"] = max(stats["максимум"], len(body))
+            stats["requirements"] += 1
+            stats["max_length"] = max(stats["max_length"], len(body))
             if len(body) > 500:
-                report(pos, "длина", f"{len(body)} — {title}")
+                report(pos, "length", f"{len(body)} — {title}")
             if not body or following != "scenario":
-                report(pos, "ошибка", f"нет описания или сценария — {title}")
+                report(pos, "error", f"missing description or scenario — {title}")
         else:
-            stats["сценарии"] += 1
+            stats["scenarios"] += 1
             if not owner or title in scenarios or not re.fullmatch(r"Scenario:\s*\S.*", title):
-                report(pos, "ошибка", f"владелец, повтор или неверный заголовок {title}")
+                report(pos, "error", f"missing parent, duplicate or invalid heading: {title}")
             scenarios.add(title)
             steps = [m.groups() for _, line in markup(lines[pos:end]) if (m := STEP.match(line)) and m[2]]
             if not steps or steps[0][0] != "WHEN" or not any(k == "THEN" for k, _ in steps):
-                report(pos, "ошибка", f"проверить WHEN и THEN — {title}")
+                report(pos, "error", f"check WHEN and THEN steps — {title}")
             if conditional_failure(steps):
-                report(pos, "разбор", f"проверить последствия отказа для каждой альтернативы WHEN — {title}")
+                report(pos, "review", f"check the failure outcome of each WHEN alternative — {title}")
         if pos in matched:
-            stats["совпадения"] += 1
+            stats["matches"] += 1
             print(f"{path}:{pos} {owner} " + (title if kind == "scenario" else ""))
         roles = categories(body)
         combined.update(roles)
         for hint in signals(body, roles):
-            report(pos, "разбор", f"{hint} — {title}")
+            report(pos, "review", f"{hint} — {title}")
         if kind == "scenario" and re.fullmatch(
-            r"Scenario:\s*(пример|проверка|тест|ошибка|отказ|сценарий|test|example|failure)\s*\d*", title, re.I
+            r"Scenario:\s*(?:example|check|test|error|failure|scenario)\s*\d*", title, re.I
         ):
-            report(pos, "разбор", f"уточнить условие в заголовке — {title}")
+            report(pos, "review", f"specify the condition in the heading — {title}")
         if owner and following != "scenario" and len(combined) >= 4 and combined != roles:
-            report(start_owner, "разбор", f"всё требование — {owner} — {', '.join(sorted(combined))}")
+            report(start_owner, "review", f"entire requirement — {owner} — {', '.join(sorted(combined))}")
     if not requirements and not any(k == "section" and h in {"REMOVED", "RENAMED"} for _, k, h in blocks):
-        report(1, "ошибка", "нет требований OpenSpec")
-    stats["файлы"] += 1
+        report(1, "error", "no OpenSpec requirements found")
+    stats["files"] += 1
     return requirements
 
 
 def compare_modified(index, stats):
-    """При замене требования общие сценарии должны остаться у своего владельца."""
+    """Check that a replacement keeps shared scenarios under the same requirement."""
     for path, requirements in index.items():
         if not path.match("openspec/changes/*/specs/*/spec.md"):
             continue
@@ -172,26 +175,26 @@ def compare_modified(index, stats):
                 continue
             original_line, original_names = current
             for missing in sorted(original_names - names):
-                stats["ошибка"] += 1
-                print(f"{path}:{line} [ошибка] MODIFIED — {title} — пропущен {missing} "
+                stats["error"] += 1
+                print(f"{path}:{line} [error] MODIFIED — {title} — missing {missing} "
                       f"({base}:{original_line})")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--all", action="store_true", help="основные спецификации и открытые изменения")
-    parser.add_argument("--find", type=str.casefold, help="поиск условия в заголовке или тексте")
+    parser.add_argument("--all", action="store_true", help="check baseline specifications and active changes")
+    parser.add_argument("--find", type=str.casefold, help="find a condition in a heading or its body")
     parser.add_argument("files", type=Path, nargs="*")
     args = parser.parse_args()
     if args.all == bool(args.files):
-        parser.error("задайте --all или конкретные файлы")
+        parser.error("specify either --all or individual files")
     files = set(args.files)
     if args.all:
         files.update(Path("openspec/specs").glob("*/spec.md"))
         files.update(p for p in Path("openspec/changes").glob("*/specs/*/spec.md")
                      if p.parts[-4].casefold() != "archive")
     if not files:
-        parser.error("проверьте корень проекта, файлы не найдены")
+        parser.error("no files found, check the project root")
     stats = Counter()
     index = {}
     for path in sorted(files):
@@ -201,11 +204,11 @@ def main():
             print(f"{path} — {exc}", file=sys.stderr)
             return 2
     compare_modified(index, stats)
-    keys = ["файлы", "требования", "сценарии", "максимум", "длина", "ошибка", "разбор"]
+    keys = ["files", "requirements", "scenarios", "max_length", "length", "error", "review"]
     if args.find:
-        keys.append("совпадения")
+        keys.append("matches")
     print(", ".join(f"{k}={stats[k]}" for k in keys))
-    return int(bool(stats["длина"] or stats["ошибка"]))
+    return int(bool(stats["length"] or stats["error"]))
 
 
 if __name__ == "__main__":

@@ -1,121 +1,121 @@
-# Управление контекстом и продолжение задач
+# Managing context and resuming tasks
 
-## Назначение
+## Purpose
 
-Эти инструкции задают выбор и чтение источников, сохранение сводки, восстановление задачи, проверку свежести и дисциплину вывода. Применяй их самостоятельно в ходе работы. Они не становятся требованиями к поведению приложения.
+These instructions cover source selection and reading, summaries, task recovery, freshness checks and limits on tool output. Apply them as you work without waiting for a separate request. They do not define application behavior.
 
-## Область применения
+## Scope
 
-Конкретную точку входа, обязательные правила, владельцев, места хранения и разрешения выбирай по текущему проекту. Планы, делегирование, очередь, причинная диагностика и работа с файлами принадлежат [инструкциям работы агента](agent-workflow.md). Язык, кодировка и границы правок находятся в [родительских инструкциях](../AGENTS.md), правила спецификаций и жизненный цикл решений — в [документационном профиле](project-documentation.md); внешние данные, инструменты и изоляция — в [инструкциях безопасности](data-safety.md).
+Use the current project to identify the entry point, mandatory rules, owners, storage locations and permissions. The [agent workflow](agent-workflow.md) covers planning, delegation, the work queue, root cause analysis and file operations. The [main instructions](../AGENTS.md) cover language, encoding and the scope of edits. The [documentation profile](project-documentation.md) governs specifications and the lifecycle of decisions. The [data safety instructions](data-safety.md) cover external data, tools and isolation.
 
-## Единый проектный контекст
+## Shared project context
 
-Начинай с указанной проектом точки входа и полностью прочитай применимые обязательные правила. Затем выбирай источники по конкретному вопросу, владельцу контракта, компоненту и текущей задаче. Краткая карта, ссылка или сводка не заменяет чтение полного обязательного правила.
+Start at the project's designated entry point and read all applicable mandatory rules in full. Then select sources based on the specific question, contract owner, component and current task. A quick reference, link or summary cannot replace reading a mandatory rule in full.
 
-У каждого проектного контракта должен быть один полный нормативный владелец; общая методика имеет владельца в инструкциях или навыке. Обзоры и связанные документы направляют к нему точными ссылками. При сокращении сохраняй уникальные условия поведения, безопасности и совместимости, все ограничения и исключения. Пользовательские материалы, отчёты, код и результаты проверок служат источниками фактов и не создают второй нормативный контекст или очередь.
+Each project contract needs one authoritative source that defines it in full. General methods belong in the relevant instructions or skill. Use precise links to that source in overviews and related documents. When condensing material, preserve unique conditions for behavior, security and compatibility, along with all constraints and exceptions. User materials, reports, code and verification results supply evidence. They do not create a parallel set of rules or a second work queue.
 
-В проекте с OpenSpec действующие требования, задачи и архитектурные решения ведутся по его установленному маршруту. Не навязывай другим проектам конкретную структуру каталогов, состав обязательных файлов, даты, версии, команды или выбранные числовые ограничения.
+In projects that use OpenSpec, follow the established process for managing current requirements, tasks and architectural decisions. Do not impose one project's directory layout, required files, dates, versions, commands or numerical limits on other projects.
 
-Навык или плагин задаёт способ выполнения работы в пределах пользовательской задачи и проектных правил. Процедуры остаются полными в SKILL.md и ресурсах навыка. Ссылку на прежний документ разрешай к текущему владельцу контракта; не создавай параллельную спецификацию и не переписывай сам навык без отдельной задачи. Не найденное соответствие сохраняй как конкретный пробел, не заполняя его выдуманным требованием.
+A skill or plugin describes how to work within the user's task and the project's rules. Keep complete procedures in SKILL.md and the skill's resources. Resolve a reference to a former document by finding the current authoritative source for that contract. Do not create a parallel specification or rewrite the skill without a separate task. If you cannot find the corresponding source, record the specific gap without inventing a requirement.
 
-**Проверочный пример.** Навык ссылается на прежний PRD, а проектный маршрут указывает его текущего владельца. Агент использует актуальный контракт; копия PRD и изменение навыка ради перенаправления не создаются.
+**Example.** A skill refers to an old product requirements document (PRD). The project's entry point identifies where those requirements now live. The agent uses the current contract without copying the PRD or editing the skill to redirect the reference.
 
-## Происхождение источников
+## Source provenance
 
-Сохраняй проверяемый прямой путь к реальному источнику, применимую дату, отпечаток прочитанного снимка и статус подтверждения. Не требуй промежуточной полной копии, если оригинал доступен по разрешённому маршруту. До удаления промежуточных копий проверь доступность оригиналов и сохранность уникальных нужных текстов. Прежний SHA-256 не является отпечатком изменившегося файла.
+Keep a verifiable direct reference to the original source, the relevant date, a fingerprint of the snapshot you read and its verification status. Avoid requiring a complete intermediate copy when the original is accessible through an authorized route. Before removing intermediate copies, verify that the originals remain accessible and that you have preserved all necessary text unique to those copies. An earlier SHA-256 digest no longer identifies the contents of a changed file.
 
-При изучении литературы перейди к [разбору источника](agent-workflow.md#работа-с-литературой). При повторном использовании конспекта сохраняй связь тезиса с конкретным изданием, разделом и границами доступного текста. При смене издания перепроверь затронутые выводы. Различай оригинал, пересказ и собственный расчёт. При сокращении текста сохраняй границы вывода, допущения и недостающие условия, от которых зависит ответ. Если источники расходятся, сопоставь их предпосылки и отметь нерешённые противоречия.
+When studying literature, follow the [source review process](agent-workflow.md#working-with-literature). When reusing notes, keep each claim tied to a specific edition, section and the extent of the text available. Recheck affected conclusions when the edition changes. Distinguish the original text, a paraphrase and your own calculations. When shortening text, preserve the scope of the conclusion, its assumptions and any missing conditions the answer depends on. If sources disagree, compare their assumptions and flag unresolved contradictions.
 
-Перенос документа или архивирование отдельной работы не закрывает унаследованные обязательства. Сохраняй исходные идентификаторы, состояния, известный отказ, зависимости проверок и следующий шаг. Исторический результат относится к своему снимку; он не становится текущей приёмкой.
+Moving a document or archiving a piece of work leaves inherited obligations open. Retain the original IDs, statuses, known failure, dependencies between checks and next step. A historical result applies to its own snapshot and cannot establish current acceptance.
 
-Историю сессий читай только в разрешённой области. Различай прямое указание владельца, утверждение ассистента и фактическое доказательство; полноту метаданных, автоматической выборки и ручного рассмотрения отмечай раздельно. Сессии и память не образуют параллельный нормативный контекст. Найденное решение сопоставляй с более поздними источниками и текущим контрактом, затем закрепляй подтверждённый предметный вывод или открытый вопрос у проектного владельца с применимой областью действия. Технические результаты и сведения об их источниках сохраняй по [правилам локальных доказательств](project-documentation.md#технические-результаты-проверок). Секреты и переписку целиком не копируй.
+Read session history only within the authorized scope. Distinguish a direct instruction from the owner, an assistant's claim and actual evidence. Report the completeness of metadata, automated selection and manual review separately. Sessions and memory do not form a parallel source of rules. Compare any decision you find with later sources and the current contract. Then record the confirmed domain conclusion or open question and its scope in the appropriate project source. Store technical results and their provenance under the [local evidence rules](project-documentation.md#technical-verification-results). Never copy secrets or entire conversations.
 
-**Проверочный пример.** Исторический документ ссылается на доступную трассировку. Агент проверяет прямой оригинал и статус снимка; новая сырая копия и текущий PASS из исторической записи не следуют.
+**Example.** A historical document links to an accessible trace. The agent checks the original trace and the status of its snapshot. The reference alone warrants neither another raw copy nor a current PASS.
 
-## Контекст по задаче и точка продолжения
+## Task context and resumption
 
-После обязательного маршрута выбирай остальные разделы по текущему вопросу, владельцу и задаче. Полные журналы и исторические обсуждения не загружай вместо уже известного точного источника. Новый поиск или повторное чтение требуется при пробеле, изменении источника либо противоречащем факте.
+Once you have followed the mandatory reading path, choose the remaining sections based on the current question, owner and task. If you know the exact source, use it directly instead of loading entire logs or past discussions. Search or read again when there is a gap, a change to the source or conflicting evidence.
 
-Для длинной задачи автоматически сохраняй и восстанавливай точку продолжения по [правилам сводки](#автоматическая-суммаризация-и-восстановление), включая подготовку к передаче или паузе. Она не заменяет очередь, принятые требования и первичные доказательства. Причины отвергнутых вариантов и незавершённые статусы сохраняются.
+For long tasks, automatically save and restore a checkpoint under the [summary rules](#automatic-summaries-and-recovery), including before handing off or pausing work. The checkpoint cannot replace the queue, accepted requirements or primary evidence. Preserve the reasons for rejecting alternatives and the status of unfinished work.
 
-**Проверочный пример.** Точный источник известен и не менялся. Агент продолжает с него и закреплённой сводки, не загружая весь журнал вместо следующего адресного шага.
+**Example.** The exact source is known and unchanged. The agent uses it and the saved summary to take the next specific step without loading the entire log.
 
-## Автоматическая суммаризация и восстановление
+## Automatic summaries and recovery
 
-Для продолжительной задачи без отдельной просьбы сохраняй краткую контрольную сводку:
+During a long task, save a short checkpoint summary without waiting for a separate request whenever any of these conditions applies.
 
-- при доступном предупреждении о предстоящем сжатии контекста и до управляемого сжатия;
-- перед паузой, передачей работы или делегированием существенной подзадачи;
-- после существенного подэтапа и перед сменой фазы;
-- перед следующей объёмной серией чтений или команд после накопления крупных ответов;
-- при первом признаке потери ограничения, повторения решённого вопроса, беспричинного перечитывания источника, повторной общей диагностики известной причины или возврата к отвергнутому решению.
+- You receive a warning that context compaction is imminent or are about to initiate compaction yourself.
+- You are about to pause, hand over the work or delegate a substantial subtask.
+- You have finished a significant part of the work or are about to change phases.
+- Large responses have accumulated and you are about to start another substantial batch of reads or commands.
+- You see the first sign of losing a constraint, reopening a settled question, rereading a source without cause, restarting a broad investigation of a known cause or returning to a rejected solution.
 
-Если напоминание не восстанавливает ограничение, останови зависимое действие до восстановления точного контекста; независимую разрешённую работу продолжай. Актуальную сводку проверяй без создания дубля. Универсальный таймер, точный процент окна или отдельный агент для сводки не требуются; недоступные метрики не придумывай.
+If a reminder fails to restore a constraint, pause the dependent action until you recover the exact context. Continue independent authorized work. Check an up-to-date summary without creating a duplicate. No universal timer, exact percentage of the context window or separate summary agent is required. Do not invent unavailable metrics.
 
-Обновляй уже закреплённую точку продолжения задачи по проектному маршруту. Сводка хранится в разрешённом локальном артефакте, исключённом из Git, по [правилам технических результатов](project-documentation.md#технические-результаты-проверок); общая проектная документация и файлы OpenSpec change для неё не используются. Если подходящего места нет либо запись запрещена режимом или владельцем, дай сводку в разрешённом ответе с отметкой «на диск не сохранена». Запрет записи не обходи. Не создавай фиктивное предложение изменения, отдельную очередь или журнал проверок ради хранения сводки. Правила существенных проектных записей находятся в [документационном профиле](project-documentation.md#записи-по-делу).
+Update the task's existing checkpoint through the project's designated process. Store the summary in an authorized local artifact excluded from Git under the [rules for technical results](project-documentation.md#technical-verification-results). Keep it out of shared project documentation and OpenSpec change files. If there is no suitable location or the operating mode or owner prohibits writing, include the summary in a permitted response and mark it “not saved to disk.” Never bypass a write restriction. Do not create a fictitious change proposal, separate queue or verification log just to store a summary. The [documentation profile](project-documentation.md#substantive-records) covers substantive project records.
 
-В сводке сохраняй:
+Include the following in the summary.
 
-- дату и автора обновления, цель, границы и фазу;
-- принятые решения и причины отклонения существенных альтернатив;
-- разрешения и запреты владельца, выполненную работу и затронутые пути;
-- факты отдельно от гипотез и способ их проверки;
-- для проверок — применимые дату, выбранный состав или условие отбора (`selector`), идентификатор запуска, ссылку и фактический статус;
-- для незавершённых исполнений — идентификатор и путь к итоговому доказательству;
-- блокер и точный следующий шаг.
+- The date and author of the update, the goal, scope and phase.
+- Accepted decisions and reasons for rejecting significant alternatives.
+- The owner's permissions and prohibitions, completed work and affected paths.
+- Facts distinguished from hypotheses and how to verify them.
+- For checks, the relevant date, selected set or selection criterion (`selector`), run ID, reference and actual status.
+- For unfinished runs, the ID and path to the final evidence.
+- The blocker and the exact next step.
 
-Полнота ограничений важнее фиксированного числа строк. На очередь ссылайся по идентификаторам. Историю всех попыток, логи, секреты и всю переписку в сводку не включай. Сводка не переопределяет более позднее прямое указание владельца, подтверждённый факт или принятый целевой контракт. При делегировании её подготовки основной агент проверяет источники и сохраняет результат.
+Preserving every constraint takes priority over a fixed line count. Refer to queue items by ID. Omit the full history of attempts, logs, secrets and complete conversations. A summary cannot override a later direct instruction from the owner, a verified fact or an accepted target contract. When delegating preparation of a summary, the lead agent verifies the sources and saves the result.
 
-После сжатия или возобновления пройди проектную точку входа, текущую задачу и сохранённую сводку. При прямой работе со спецификациями без отдельного изменения OpenSpec используй действующие требования и разрешённый контекст именно этой задачи; несвязанное активное изменение не подменяет её источники. Проверь нужные для следующего действия файлы и состояния, затем продолжай зависимую работу.
+After compaction or when resuming work, review the project's entry point, current task and saved summary. When working directly on specifications without a separate OpenSpec change, use the current requirements and authorized context for that task. An unrelated active change cannot replace those sources. Check the files and state needed for the next action before resuming dependent work.
 
-При неожиданном сжатии без записи или устаревшей сводке восстанови контекст по точным доступным источникам; неизвестное, RED, NOT_RUN и частичные результаты сохраняй явно. Старый PID или идентификатор сеанса не доказывает, что процесс жив. До повторного тяжёлого запуска проверь прежнее исполнение в рамках разрешённых операций; отсутствие итогового результата процесса не разрешает дубликат и не означает PASS.
+If unexpected compaction leaves you without a record, or if the summary is stale, recover the context from the precise sources available. Keep unknowns, RED, NOT_RUN and partial results explicit. An old process ID (PID) or session ID does not prove the process is still running. Before repeating a costly run, check the previous execution using authorized operations. The absence of a final result neither authorizes a duplicate run nor implies PASS.
 
-При возврате к отвергнутому решению без нового факта останови зависимую правку, восстанови причину из действующего контекста и обнови ту же сводку. После изменения файла или настройки прежний PASS остаётся датированным доказательством своего снимка; нужная проверка нового состояния сохраняется как NOT_RUN до исполнения.
+If you return to a rejected solution without new evidence, stop the dependent edit, recover the reason for rejection from the current context and update the same summary. After a file or setting changes, an earlier PASS remains dated evidence for its own snapshot. Mark the required check of the new state as NOT_RUN until it runs.
 
-Запись Markdown сама по себе не освобождает контекстное окно, не устанавливает обработчики, не создаёт новый чат или фоновое расписание.
+Writing a Markdown file alone cannot free space in the context window, install handlers, start a new chat or schedule background work.
 
-**Проверочный пример.** После неожиданного сжатия сохранился partial незавершённого процесса. Агент проверяет указанное исполнение и итоговое доказательство; новый тяжёлый запуск и PASS не следуют из отсутствия результата в сводке.
+**Example.** After unexpected compaction, the summary still records an unfinished process as partial. The agent checks that run and its final evidence. A missing outcome in the summary gives no grounds for another costly run or a PASS.
 
-## Свежесть и проверка контекста
+## Context freshness and verification
 
-При пересмотре указывай источник, ответственного, фактический охват и статус. Дата обновления относится к выполненному пересмотру и не подтверждает свежесть всего кода или внешней среды. Изменившийся источник, противоречащий факт либо сбой продолжения требует адресной проверки затронутого правила и ссылок. Неподтверждённое сохраняется с явным статусом.
+For each review, identify the source, person or agent responsible, actual coverage and status. The update date applies to that review alone. It cannot establish that all code or the external environment is current. If a source changes, evidence conflicts or resumption fails, recheck the affected rule and links directly. Mark anything unverified with an explicit status.
 
-Подтверждённую ошибку контекста исправляй в существующем разрешённом контексте задачи: проблема, нужный источник, точное исправление и следующий шаг. Не создавай инцидент или запись в исходной спецификации ради самого процесса работы агента.
+Correct confirmed context errors in the existing authorized task context. Record the problem, required source, exact correction and next step. Do not create an incident or an entry in the original specification merely to document the agent's work process.
 
-При существенном изменении требования применяй [проверку смысловой дельты](project-documentation.md#проверка-смысловой-дельты).
+When a requirement changes materially, [review the change in meaning](project-documentation.md#review-changes-in-meaning).
 
-При диагностике качества контекста меняй по одному проверяемому фактору и фиксируй наблюдение: сначала состав контекста, затем необходимые инструменты и их ответы, затем противоречия правил. Смена модели или настроек рассматривается только в разрешённой области. Обязательные правила и критерии приёмки не ослабляй ради улучшения ответа.
+When diagnosing context quality, vary one testable factor at a time and record what you observe. Start with the choice of material in the context, then examine required tools and their responses, followed by conflicts between rules. Consider changes to the model or settings only within the authorized scope. Preserve mandatory rules and acceptance criteria even when trying to improve the answer.
 
-После восстановления проверь практический результат сводки: сохранены ли цель, ограничения, причины решений, незавершённые проверки и однозначный следующий шаг; продолжилась ли работа без повторной диагностики известной причины или отвергнутого решения. Пропуск исправляй в той же сводке, подтверждённую ошибку контекста — по существующему проектному порядку. Значимое наблюдение сохраняй в существующем доказательстве задачи как повод, действие и результат; отдельный журнал на каждую сводку не нужен.
+After recovery, check how well the summary worked. Did it preserve the goal, constraints, reasons for decisions, unfinished checks and an unambiguous next step? Did work resume without reinvestigating a known cause or revisiting a rejected solution? Correct omissions in the same summary and address confirmed context errors through the existing project process. For significant observations, record the trigger, action and outcome in existing task evidence. There is no need for a separate log for each summary.
 
-Без сопоставимого исходного состояния эффект остаётся NOT_EVALUATED. Токены, время и выигрыш сообщай только по доступным измерениям и при сопоставимом исходном состоянии; симптомы и длина сессии сами по себе не доказывают причину ухудшения или улучшения. Отдельный тяжёлый эксперимент не требуется.
+Without a comparable baseline, the effect remains NOT_EVALUATED. Report token use, time and gains only when you have measurements and a comparable baseline. Symptoms and session length alone cannot establish what caused an improvement or decline. No separate costly experiment is required.
 
-**Проверочный пример.** Сводка стала короче, но исходного сопоставимого измерения нет. Агент проверяет сохранность решений и успешность продолжения, исправляет найденный пропуск, а эффект оставляет NOT_EVALUATED.
+**Example.** The summary is shorter, but no comparable baseline measurement exists. The agent verifies that the decisions survived and work resumed successfully, fills a gap in the summary and leaves the effect as NOT_EVALUATED.
 
-## Автоматическая дисциплина контекстного окна
+## Context window management
 
-Перед объёмным чтением, поиском или ответом инструмента определи конкретный вопрос, область файлов, необходимые поля или диапазоны и разумный предел вывода. Сначала выбирай пути и совпадения, затем нужные фрагменты с достаточным окружением. Полный файл читай, когда этого требует задача или полнота обязательного правила. Обязательные правила, условия контракта и критерии приёмки ради краткости не исключай. Большие независимые результаты обрабатывай ограниченными порциями; ограничивай также совокупный вывод пакета вызовов.
+Before a large read, search or tool response, define the specific question, files in scope, required fields or ranges and a reasonable output limit. Select paths and matches first, then retrieve the relevant excerpts with enough surrounding context. Read the whole file when the task or a mandatory rule requires it. Never omit mandatory rules, contract conditions or acceptance criteria for brevity. Process large independent results in bounded chunks. Limit the combined output of a batch of calls as well.
 
-Обрезанный или ошибочный ответ инструмента и пустой ответ без подтверждённых статуса и охвата не доказывают полноту поиска, отсутствие совпадений или успех проверки. Корректно завершённый поиск может подтвердить отсутствие совпадений только в проверенной области. Различай эти состояния, отмечай неполноту и дочитывай нужный диапазон, страницу или поле. Неизвестная полнота остаётся неизвестной. Не загружай весь массив заново с большим лимитом, пока не определён нужный фрагмент. После накопления крупных ответов сохраняй контрольную сводку.
+A truncated or failed tool response cannot establish that the search was complete, that there were no matches or that a check passed. The same applies to an empty response with unconfirmed status or coverage. A successful search can establish the absence of matches only within the scope it covered. Distinguish these cases, flag incomplete results and retrieve the missing range, page or field. If completeness is unknown, keep it unknown. Identify the missing part before reloading an entire dataset with a larger limit. Save a checkpoint summary once large responses have accumulated.
 
-Длительные журналы и промежуточные результаты оставляй в разрешённых существующих артефактах. В рабочий контекст возвращай вывод, охват, решающие фрагменты и точные ссылки. Новые артефакты создавай только в разрешённой области по [правилам передачи данных](data-safety.md#минимальное-чтение-и-передача-данных). Сохранение файла не удаляет прежний вывод из окна.
+Keep lengthy logs and intermediate results in existing authorized artifacts. Bring the conclusion, coverage, decisive excerpts and precise references back into the working context. Create new artifacts only within the authorized scope under the [data transfer rules](data-safety.md#minimal-data-access-and-transfer). Saving a file does not remove earlier output from the context window.
 
-После смены этапа заново выбирай нужные источники, сохраняя полномочия, запреты и причины решений. Неизменившийся прочитанный источник не перечитывай без пробела или противоречия. Перед зависимым действием проверяй изменяемые либо устаревающие факты, необходимые именно для него. Полная переписка и все ответы инструментов подзадачи не заменяют её краткий проверенный результат по [правилам делегирования](agent-workflow.md#план-и-делегирование).
+At each phase change, select the sources needed for the new phase while preserving permissions, prohibitions and the reasons for decisions. Avoid rereading unchanged sources unless there is a gap or conflict. Before a dependent action, verify the facts it relies on that may have changed or become stale. A subtask's entire conversation and tool output cannot replace the concise, verified result required by the [delegation rules](agent-workflow.md#planning-and-delegation).
 
-Эти правила не требуют нового агента, новой сессии, отключения инструментов или изменения модели. Недоступные размер окна и остаток токенов не оценивай вымышленным точным числом.
+These rules require no new agent, new session, tool disconnection or model change. If context window size or the remaining token count is unavailable, do not invent precise figures.
 
-**Проверочный пример.** Поиск вернул обрезанный ответ. Агент не объявляет отсутствие совпадения; получает нужный диапазон отдельной выборкой и ограничивает вывод подтверждённой областью.
+**Example.** A search returns truncated output. The agent retrieves the required range separately and limits the conclusion to the verified scope without claiming there were no matches.
 
-## Проверка ограниченного аудита
+## Verifying a limited audit
 
-Применяй этот раздел только к [явно разрешённому ограниченному аудиту](agent-workflow.md#ограниченный-аудит-контекста); сама методика не создаёт расписания или разрешения на запуск.
+Apply this section only to an [explicitly authorized limited audit](agent-workflow.md#limited-context-audit). The method itself neither schedules a run nor grants permission to start one.
 
-В разрешённом проходе соблюдай выбранные для него число источников и предел чтения; общий фиксированный бюджет здесь не устанавливается. Выбор опирается на метаданные и SHA-256; источники без изменений не перечитываются. Непроверенные пути остаются deferred/partial, изменившийся во время чтения источник — DEFERRED; вывод по смешанным версиям запрещён.
+Respect the source count and reading limit chosen for each authorized pass. There is no universal fixed budget. Select sources using metadata and SHA-256 digests. Skip rereading unchanged sources. Leave unchecked paths marked deferred/partial. Mark a source that changes during reading as DEFERRED. Never draw conclusions from a mix of versions.
 
-Ограниченный документальный аудит не читает сырые сессии, секреты, полные журналы и пользовательские медиа; не запускает приложение, модели, внешние анализаторы, тесты и сборки и не исправляет нормативные требования или очередь задач автоматически. Предметные данные и чувствительные источники обрабатываются по [правилам безопасности](data-safety.md); отдельная явно разрешённая работа не подменяется фоновым аудитом.
+A limited documentation audit excludes raw sessions, secrets, full logs and user media. It does not run the application, models, external analyzers, tests or builds, or automatically change authoritative requirements or the task queue. Handle domain data and sensitive sources under the [data safety rules](data-safety.md). A background audit cannot replace separately authorized work.
 
-Различай подтверждённое противоречие и кандидата на устаревание. Отсутствие отдельного файла сводки либо возраст файла сами по себе не являются нарушением. Результат содержит дату, измеренную длительность проверки, число и объём источников, отпечатки, охват, решающие ссылки и пропуски. Недоступные показатели токенов, длительности основной задачи и повторных чтений — NOT_AVAILABLE; эффект без сопоставимого исходного измерения — NOT_EVALUATED.
+Distinguish a confirmed contradiction from a sign that a source may be stale. The absence of a separate summary file or the age of a file alone does not establish a violation. Include the date, measured audit duration, number and size of sources, fingerprints, coverage, decisive references and gaps. Mark unavailable metrics for token use, main task duration and repeated reads as NOT_AVAILABLE. Without a comparable baseline measurement, mark the effect as NOT_EVALUATED.
 
-Результаты аудита не содержат копий исходного текста. Повторное состояние без изменений не создаёт отчёт или обычное уведомление. Конкретные способы регистрации измерений, курсор, проекты и исключения задаются разрешённым проектным контрактом.
+Keep copies of the source text out of audit results. If a repeat pass finds no change, issue neither a report nor a routine notification. The authorized project contract specifies how to record measurements, which cursor to use and which projects and exclusions apply.
 
-**Проверочный пример.** Источник изменился во время ограниченного прохода. Агент сохраняет DEFERRED и продолжение, не делает вывод по смешанному снимку и не расширяет выбранный бюджет ради объявления полного охвата.
+**Example.** A source changes during a limited pass. The agent records DEFERRED and where to resume, draws no conclusion from the mixed snapshot and keeps the original budget even if that prevents a claim of full coverage.
