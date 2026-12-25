@@ -1,5 +1,7 @@
 # Agents Workflow
 
+[Русский](https://github.com/SanSan-/agents-workflow/blob/develop/README.md) · **English**
+
 A collection of instructions and skills for AI agents working with code and documentation. It helps agents clarify requirements, choose an approach, verify results, and resume work after a break.
 
 ## Getting started
