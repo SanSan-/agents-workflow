@@ -1,0 +1,15 @@
+# IntelliJ project files
+.idea
+*.iml
+
+# Obsidian
+.obsidian
+
+# Локальные параметры и результаты анализа
+.env
+.env.*
+!.env.example
+.scannerwork/
+.venv/
+/tools/**/__pycache__/
+/tools/**/.pytest_cache/

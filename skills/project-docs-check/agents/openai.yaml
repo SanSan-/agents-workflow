@@ -1,0 +1,6 @@
+interface:
+  display_name: "Project Docs Check"
+  short_description: "Check doc consistency, duplication, ADRs, and scope"
+  default_prompt: "Use $project-docs-check to review and correct authorized documentation changes for canonical ownership, architectural value, implementation consistency, stale content, evidence, and project boundaries."
+policy:
+  allow_implicit_invocation: true

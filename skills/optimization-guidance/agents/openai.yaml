@@ -1,0 +1,3 @@
+interface:
+  display_name: "Optimization Guidance"
+  short_description: "Choose faster algorithms and bound resource use"
