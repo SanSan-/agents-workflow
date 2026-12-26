@@ -8,8 +8,10 @@
 # Локальные параметры и результаты анализа
 .env
 .env.*
+.agents-workflow/
 !.env.example
 .scannerwork/
 .venv/
+/scripts/**/__pycache__/
 /tools/**/__pycache__/
 /tools/**/.pytest_cache/

@@ -5,6 +5,8 @@ description: Apply before answering programming problems, proposing or reviewing
 
 # Optimization Guidance
 
+When using this skill directly, check `~/.agents-workflow/preferences.md` if present. Apply only the rules for the current task and project.
+
 Start when you can still change how the work is done. Apply this to the whole request and each subproblem, even if the user never mentions performance. For a browser UI, HTML, CSS, or client-side JavaScript, follow [interactive results](guides/systems/render-interactive-results.md#start-with-the-platform-guidance) for the optional **modern-web-guidance** skill and the fallback when it is unavailable.
 
 ## Required before choosing an approach

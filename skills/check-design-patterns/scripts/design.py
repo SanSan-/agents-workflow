@@ -4,6 +4,7 @@ import json
 import re
 import sys
 from collections import deque
+from configparser import ConfigParser, Error as ConfigError
 from pathlib import Path
 from typing import NamedTuple
 
@@ -120,6 +121,16 @@ def main():
         return
     guides = list(entries.values())
     if args.action == "search":
+        profile = ConfigParser(interpolation=None)
+        try:
+            profile.read(Path.home() / ".agents-workflow" / "search.ini", encoding="utf-8")
+        except (ConfigError, UnicodeError):
+            parser.error("Invalid ~/.agents-workflow/search.ini")
+        if profile.has_section("check-design-patterns"):
+            for key, extra in profile["check-design-patterns"].items():
+                if key in entries and extra:
+                    guide = entries[key]
+                    entries[key] = guide._replace(aliases=guide.aliases + ", " + extra)
         guides = search(entries, args.query)
     elif args.categories:
         print(json.dumps(sorted({g.category for g in guides})))

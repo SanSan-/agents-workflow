@@ -5,6 +5,8 @@ description: "Review shared project documentation for mixed or overloaded requir
 
 # Project Docs Check
 
+When using this skill directly, check `~/.agents-workflow/preferences.md` if present. Apply only the rules for the current task and project.
+
 **Primary criterion: the project specification must describe the project.** Check that requirements define the actual project: its purpose, users, observable behavior, interfaces, constraints, responsibilities, boundaries, accepted architectural choices, and acceptance criteria. Keep engineering and operational rules when they impose concrete constraints on that project. General lessons on writing requirements, EARS or FSM notation, documentation organization, or the agent workflow are not project requirements merely because they appear in OpenSpec; keep reusable methodology in agent instructions, skills, or authoritative references. A project name or an isolated project example does not turn universal methodology into a project requirement. A notation may express a real project requirement without becoming a separate requirement about the notation itself. ADRs must justify consequential architectural choices of the project; choosing a documentation method or describing a generic work process is not sufficient. Removing such material must preserve the actual project contracts and safety constraints.
 
 Review the actual edits against the user request and the purpose of each document. Apply this check to shared project documentation, including READMEs, changelogs, product descriptions, operating instructions, and verification records, with or without OpenSpec. Skill and agent configuration files may intentionally contain workflow instructions and installation paths; evaluate them according to that purpose.

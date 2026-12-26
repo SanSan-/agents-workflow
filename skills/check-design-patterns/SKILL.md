@@ -5,6 +5,8 @@ description: Design or review software boundaries, contracts, patterns, ownershi
 
 # Design and review software boundaries
 
+When using this skill directly, check `~/.agents-workflow/preferences.md` if present. Apply only the rules for the current task and project.
+
 Use this before choosing a design, changing responsibility or recommending a refactoring, including short chat answers. A component that starts owning cleanup, retries, state, data access or an external effect changes the design even if its method signatures stay the same. Follow the requested scope and language. A request for analysis alone authorizes no file edits.
 
 ## Read the relevant guidance first
