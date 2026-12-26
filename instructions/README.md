@@ -20,6 +20,8 @@ Apply the selected instructions throughout the task. Project instructions add th
 
 Resolve relative links from the file that contains them. This directory sits beside the kit's [AGENTS.md](../AGENTS.md). In Codex, `CODEX_HOME` may identify the installation directory. Projects need not set that variable. Keep these general instructions out of project specifications.
 
+When choosing a skill, apply the relevant [personal preferences](../AGENTS.md). Resolve relative links in the profile from its own directory. Keep project-specific preferences scoped to the project they belong to.
+
 ## Authoritative sources
 
 | Topic | Authoritative source |

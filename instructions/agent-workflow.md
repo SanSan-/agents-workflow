@@ -159,6 +159,14 @@ Before removing outdated accounts of intermediate attempts, preserve all constra
 
 **Example.** A source records `CLOSED` for an earlier check. The agent preserves the rationale for that check and the level of verification it covered without inferring a current `PASS` or inventing a decision's acceptance or cancellation.
 
+## Record findings from chat in task artifacts
+
+Before sending each interim finding or final answer to the user, copy it verbatim into the current task's artifacts without waiting for a separate request. Do this at each step. Preserve the numbers, comparison conditions, negative results, limitations, and open questions. If a finding changes, add an entry identifying the earlier conclusion it clarifies or supersedes.
+
+Use the project's research or evidence log. Keep [technical verification results](project-documentation.md#technical-verification-results) in local evidence only. For an OpenSpec change, link directly from `proposal.md` and any `research` or `evidence` index to entries accessible to readers. Never link to local-only files from documents in Git. Verify the saved text and each link. Keep decisions, requirements, and primary evidence in their designated documents.
+
+Copy only the text intended for the user. Exclude internal context, secrets, and confidential data. If writing is prohibited or unavailable, or if the task has no artifacts and the user has not requested any, tell the user what you could not save and why.
+
 ## Verification and reporting
 
 For a technical task, check the delivered solution against the [completeness criteria](../skills/optimization-guidance/SKILL.md#required-in-the-delivered-analysis). Link the decision to the guide you read, justify time and peak memory estimates for each operation and the entire task, and include a verification example. For any stage that still takes quadratic time or worse, identify a further way to reduce the cost and explain what prevents it. Counting the alternatives one method examines cannot establish a lower bound on its own. Check that the response itself has four rows justifying time and peak memory for preparation after the event in the request, processing, delivery and the total. A short answer can use one phrase per row. Group identical estimates within each stage. If the analysis starts with a prepared dataset, identify who builds it. Exclude preparation only when the problem explicitly supplies the data ready for use. For reused data, account for the frequency of version checks, misses, updates and full recomputations, and for the lifetimes of the old and new versions. If costs are unknown, retain time and memory parameters and call counts in the total. If the requested file already contains the analysis, point to its location. Respect the user's explicit format constraints.

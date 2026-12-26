@@ -5,6 +5,8 @@ description: Analyze a project in SonarQube, resolve findings and duplication, a
 
 # Analyze a project in SonarQube
 
+When using this skill directly, check `~/.agents-workflow/preferences.md` if present. Apply only the rules for the current task and project.
+
 ## Scope
 
 Start with a fresh analysis when assessing the current state. If the user only asks for a review of an existing report, describe its scope and limitations. An earlier run covers only the revision it analyzed.

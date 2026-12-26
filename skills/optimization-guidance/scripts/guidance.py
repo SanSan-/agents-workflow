@@ -2,6 +2,7 @@ import argparse
 import json
 import re
 import sys
+from configparser import ConfigParser, Error as ConfigError
 from pathlib import Path
 from typing import NamedTuple
 
@@ -91,7 +92,17 @@ def run():
         return
     guides = list(entries.values())
     if args.command == "search":
-        guides = search(guides, args.query)
+        profile = ConfigParser(interpolation=None)
+        try:
+            profile.read(Path.home() / ".agents-workflow" / "search.ini", encoding="utf-8")
+        except (ConfigError, UnicodeError):
+            parser.error("Invalid ~/.agents-workflow/search.ini")
+        if profile.has_section("optimization-guidance"):
+            for key, extra in profile["optimization-guidance"].items():
+                if key in entries and extra:
+                    guide = entries[key]
+                    entries[key] = guide._replace(terms=guide.terms + ", " + extra)
+        guides = search(entries.values(), args.query)
     elif args.categories:
         print(json.dumps(sorted({g.category for g in guides})))
         return

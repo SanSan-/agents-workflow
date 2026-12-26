@@ -5,6 +5,8 @@ description: Compare applicable practices from literature or existing notes with
 
 # Compare a source with a project
 
+When using this skill directly, check `~/.agents-workflow/preferences.md` if present. Apply only the rules for the current task and project.
+
 Use this step when a book, article, study, manual or set of notes informs a project assessment or decision, even if the source was found during the task. For a standalone summary finish with [make-book-notes](../make-book-notes/SKILL.md). Skip isolated factual lookups.
 
 ## Start with the source findings

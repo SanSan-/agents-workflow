@@ -29,7 +29,7 @@ Choose one scope. Installing the workflow in both locations can cause two skills
 
 Create `.agents/` in the location you chose. If it already exists, save a backup outside `.agents/` before copying any files.
 
-Copy `AGENTS.md` and the entire `instructions/`, `skills/`, and `tools/` directories into `.agents/`. Compare files with matching names and merge the rules you need. Leave unrelated skills in place.
+Copy `AGENTS.md` and the entire `instructions/`, `skills/`, and `tools/` directories into `.agents/`. Compare files with matching names before replacing them. Move personal rules into a separate profile as described in step 4. Keep project requirements in the project's own instructions. Leave unrelated skills in place.
 
 ```text
 .agents/
@@ -66,7 +66,27 @@ Resolve links within the workflow relative to the file containing each link.
 
 If a nonempty `AGENTS.override.md` sits alongside the selected `AGENTS.md`, Codex reads only `AGENTS.override.md` in that directory. To keep the workflow active during the override, add the instruction there as well. You can leave `config.toml` unchanged.
 
-### 4. Add project rules
+### 4. Separate personal preferences from project rules
+
+Store personal rules in `~/.agents-workflow/preferences.md`, outside the installed files. Project and home installations read the same profile. If the file is absent, the general rules apply. To organize preferences by task, specify when the agent should read each additional file. In this example, the agent reads `review.md` from the profile directory when reviewing documentation.
+
+```markdown
+When reviewing documentation, read the [editing guidelines](review.md).
+```
+
+Personal preferences can refine the general rules within the project's requirements and the permissions you grant. Include only rules that apply to you. Specify which projects each rule covers. Keep passwords, tokens, and access keys out of these files.
+
+To add English search phrases, create `~/.agents-workflow/search.ini`. Use the skill name as the section heading. Put the guide ID to the left of the equals sign and the extra phrases on the right, separated by commas.
+
+```ini
+[check-design-patterns]
+retry-effects = repeat delivery
+
+[optimization-guidance]
+stream-io = export chunks, import chunks
+```
+
+The `search` command uses these phrases alongside the catalog keywords. It skips IDs that are missing from the catalog. The `list` and `retrieve` commands use the shared catalog.
 
 In the project's root `AGENTS.md`, state where to find the specifications, how to run checks, and which actions require approval. These rules stay in place when you update the files in `.agents/`. If `AGENTS.override.md` is active at the project root, include the applicable rules there too.
 
@@ -103,7 +123,18 @@ On Linux and macOS, replace `py -3` with `python3`. The first result should be `
 
 ### Update or remove the workflow
 
-To update, download a fresh archive from the same branch. Compare it with your installed copy and update `AGENTS.md`, `instructions/`, `skills/`, and `tools/` together under `.agents/`. Repeat the checks in a new session.
+**From a Git checkout.** Run the [update script](scripts/sync_workflow.py) from the repository root on the `en` branch. You need Git and Python 3.9 or later. The first command previews changes to `~/.agents/`. The second applies them.
+
+```powershell
+py -3 -B -X utf8 scripts/sync_workflow.py .agents
+py -3 -B -X utf8 scripts/sync_workflow.py .agents --apply
+```
+
+If you already have full installations in both `~/.codex/` and `~/.agents/`, specify both directories as `.codex .agents`. If `~/.codex/AGENTS.md` only points to the workflow, update `~/.agents/` alone. The script resolves both names relative to your home directory regardless of `CODEX_HOME`.
+
+The script gets the list of workflow files from the Git index and reads their contents from disk, including uncommitted edits. If Git converted LF to CRLF on checkout, the script restores LF in the installed copy. Before replacing files, it backs up the previous versions in a separate directory under `~/.agents-workflow/backups/`. It skips unchanged files and preserves your separate profile, `config.toml`, and additional skills. Updates overwrite edits made directly in the installed workflow files. Files removed from the workflow remain in the installation. Run the preview again to confirm that there are no pending changes.
+
+**From an archive or in a project directory.** Download a fresh archive from the same branch. Update `AGENTS.md`, `instructions/`, `skills/`, and `tools/` together. Preserve unrelated files in the installation directory. Repeat the checks in a new session.
 
 To remove the workflow, delete the instruction from every file you added it to, including `AGENTS.override.md`. Remove only the workflow's files from `.agents/`. If you merged files, remove just the sections added during installation. If you replaced existing files, compare them with your backup and restore any changes you need.
 
