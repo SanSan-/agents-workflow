@@ -39,6 +39,20 @@ Separate cold and warmed runs. Use enough observations to support any percentile
 
 **DON'T** infer a deployment speedup from an isolated loop. If access to the target environment is unavailable, label performance there as unknown. Preserve reported observations with their workload and environment. When results conflict, examine sample selection, input shape, GC, cache state, and measurement boundaries before generalizing.
 
+## Compare a tuned candidate with the incumbent
+
+Keep the fastest correct baseline that satisfies the current contract and resource limits. Track the candidate version, parameters, workload, runtime and measurement boundary for every observation. The fastest variant in a new family can still lose to the incumbent. Report the comparison against both. Separate three questions.
+
+1. **Does it preserve the result?** Check an independent reference, equality cases, and adversarial inputs that force the fallback. A successful run establishes correctness only on its checked inputs.
+2. **Did it remove the intended work?** Vary one change at a time. For an index count builds, endpoint hits, exact comparisons and bytes retained. For a search count starts, early exits, exhausted budgets, layers built, retries and exact expansions. Keep input, output and unrelated settings fixed. Collect detailed counters separately if instrumentation affects timing.
+3. **Did complete work improve?** Compare equivalent runs on the target workload. Report the observed delta as `candidate − baseline` and, for positive baseline time, divide by that baseline for the relative change. Record peak memory and any other binding limit. A minimum describes one observed record. To claim a repeatable change, confirm the selected variant on fresh comparable runs after tuning.
+
+For example, paired baseline times `[102, 103, 101, 102, 102]` and candidate times `[99, 108, 107, 110, 108]` in the same units have minima 101 and 99. Yet the candidate loses four pairs and its median rises from 102 to 108. When only historical minima are available, report the gap and leave the typical effect and cause open. Never infer a collection pause, cache miss or language overhead from that gap.
+
+Charge the fallback to the jobs that actually trigger it. Suppose 100 jobs cost 10 units each with direct search. A trial costs 2 per job, a shared index costs 20 once if needed, and each retry costs another 80 including repeated work. Nine retries cost `200 + 20 + 720 = 940`. Ten cost `1,020`, exceeding the original 1,000. With zero retries a lazy index costs nothing to build. [Check the crossover and the paired observations](../../tests/test_delivery.py). Calibrate thresholds on representative inputs, then include clustered keys, empty layers and all-survivor cases in verification.
+
+If the goal is speed, keep the incumbent when a specialization has no demonstrated full-path benefit and no other requirement favors it. If the user requested the variant itself, preserve that choice, retain a reproducible baseline and state the measured trade-off. Keep a correctness fix even when a faster invalid implementation exists.
+
 ## Check whether the winner changes with the input
 
 Include the distribution that defeats the proposed shortcut. For a rolling computation compare constant, alternating and irregular values, including revisions. For a compact graph layout compare a chain, a hub and repeated short cycles. For shared inputs check a cold miss, a verified hit, a partial miss and a changed version. Assert the expected work actually ran. A cache hit cannot measure fresh computation.

@@ -8,6 +8,8 @@ For a filter costing `F`, a pass fraction `p`, and a downstream check costing `C
 
 A necessary fragment missing from a sequence rules it out. All fragments appearing in isolation cannot establish that one valid path contains them together. Use the exact check on survivors. When local choices come from a small fixed set, precompute a direction mask per symbol. Intersect it with currently allowed directions during the search. A static mask cannot capture path-specific obstacles. If preprocessing costs more than a short search, delay it until branching grows.
 
+When the same dead end is reached through many prefixes, [propagate feasibility backward from the last required step](../algorithms/filter-path-suffixes.md). Drop a restriction only if every exact completion survives the relaxation. Count the patterns that need the filter, the layers built before rejection and the exact calls left after filtering.
+
 ## Turn a sum into a bound
 
 For a path with steps `i = 0…m−1`, expand the weighted differences.
