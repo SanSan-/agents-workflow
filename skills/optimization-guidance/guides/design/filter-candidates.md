@@ -1,10 +1,64 @@
 # Eliminate groups of candidates before exact checks
 
-Use this when a cheap bound, necessary condition, or shared constraint can rule out many expensive transitions at once.
+Use a cheap bound, necessary condition or shared constraint to reject candidates only when rejection cannot remove a valid answer. Passing the filter still requires the exact check unless the condition is also sufficient.
 
 ## Price the filter
 
-For a filter costing `F`, a pass fraction `p`, and a downstream check costing `C`, compare `F + pC` with `C`. If survivors are harder, estimate their conditional cost. Benchmark a case where every candidate survives.
+For a batch of `n > 0` candidates, let `B` be extra setup for the batch, `F` the screening cost per candidate and `s` the number that pass. Let `D` be the mean direct cost over the batch and `C` the mean remaining cost **among survivors**. Survivors can be harder to check, or they may reuse work done by the filter. Compare the same inputs and outputs.
+
+Place the guide ID beside **each** cost formula. In a list, repeat it in both bullets. A single introduction can disappear when a reader quotes one route. Give each formula once and reuse it for the numerical cases.
+
+| Route and guide | Total work | Work per input for `p = s/n` |
+| --- | --- | --- |
+| Direct · `filter-candidates` | `nD` | `D` |
+| Filter then verify · `filter-candidates` | `B + nF + sC` | `B/n + F + pC` |
+
+With no survivors, exact verification (`filter-candidates`) costs zero. For fixed prices and `C > 0`, screening (`filter-candidates`) saves work when `p < (D − F − B/n) / C`. Equality is a tie. Check whether the crossover is reachable. When prices vary with the input mix, evaluate each mix separately.
+
+## Check when every candidate passes
+
+**Include this boundary in the answer**, even if the user only supplied typical rates or asked for a short recommendation. Substitute `s = n` and compare both routes on that input. For the supplied survivor count and for the boundary, show how many exact checks remain, both totals, the difference and which route to choose. State a tie explicitly. If the counts coincide, one comparison suffices. If the contract rules out full passage, justify the greatest feasible survivor count and evaluate it instead.
+
+- With identical exact work, screening (`filter-candidates`) adds `B + nF` while keeping all `n` checks. Prefer direct evaluation for this input if the extra cost is positive.
+- With different prices or reusable work, compare screening (`filter-candidates`) at `B + n(F + C₁)` with direct evaluation (`filter-candidates`) at `nD₁`. Here `C₁` and `D₁` refer to the all-pass input. Use fixed tariffs when given. If only typical averages are known, keep the costs symbolic and say what to measure. No rejection maximizes the count of checks, but need not maximize elapsed time.
+
+For example, consider ten candidates with the same exact test on either route.
+
+- Direct (`filter-candidates`) costs `10 × 10 = 100` units for ten exact tests.
+- Screening (`filter-candidates`) costs `20 + 10 × 2 + 10s` units for setup, ten preliminary checks and `s` exact tests.
+
+### Show both bills together
+
+Compute the saving (`filter-candidates`) as `Δ(s) = nD − (B + nF + sC)`. Positive values favor screening. Negative values favor direct verification. Keep unknown prices symbolic.
+
+Use one column per survivor count and one labeled row per calculation. **If the user wants exactly two invoice lines for the observed batch**, give those lines first with their own IDs. Put the comparison below in the allowed explanation. The ID in a sentence saying that everyone passes does not cover later sentences with the two bills and their difference. If the entire response is limited to two lines, keep each route on its own labeled line and include the decision with the difference on the second line.
+
+| Calculation and guide | Five survivors | Six survivors | All ten pass |
+|---|---|---|---|
+| Direct · `filter-candidates` | 100 | 100 | 100 for ten exact checks |
+| Screen then verify · `filter-candidates` | 90 | 100 | 140 including all ten exact checks |
+| Difference · `filter-candidates` | `100 − 90 = 10`, screening saves 10 | `100 − 100 = 0`, a tie | `100 − 140 = −40`, direct saves 40 units |
+
+If the pass rate is only known afterwards, use the comparison to choose a policy for future batches. A known workload mix and a requirement to minimize the worst bill can lead to different choices.
+
+[Check the counts and costs](../../tests/test_algorithms.py) on empty, mixed and full survivor sets. When measuring performance, benchmark the all-pass input against direct evaluation on the same data. Keep calculated costs separate from observed timings.
+
+## Separate the bill from the computation
+
+A fixed fee tells you what the provider charges. It gives no bound on the provider's time or storage. If the user requests a short price comparison within a larger answer, keep that block as requested. Then show preparation, processing, delivery and total separately, with time and peak space for each. Respect a format limit on the entire answer.
+
+For example, a local program receives a stream of fixed-size records and returns the positions of exact matches. Let `r` be the number of matches. Both routes use a fixed-size reference and constant-time tests. The program can emit each match immediately.
+
+| Operation and guide | Decision and condition | Time and why | Peak memory and why |
+|---|---|---|---|
+| Prepare · `filter-candidates` | Read the reference once | `O(1)` for a fixed width | `O(1)` for the reference |
+| Process · `filter-candidates` | Test each record directly or screen and verify immediately | `O(n)` for n direct checks or n screens and at most n exact checks | `O(1)` for the reference and one record |
+| Deliver · `stream-io` | Emit each matching position in order | `O(r)` for r writes | `O(1)` for a bounded buffer |
+| Total · `filter-candidates` | Scan once with a streaming consumer | `O(n)` since r is at most n | `O(1)` since no survivors or results accumulate |
+
+If the caller requires an array, delivery (`stream-io`) retains `O(r)` output words for r positions. The total (`filter-candidates`) then needs `O(1 + r)` live words for the scan and its result. Also count any input array that stays resident. With ten survivors but only two exact matches, check that only those two positions are returned.
+
+## Preserve the exact check
 
 A necessary fragment missing from a sequence rules it out. All fragments appearing in isolation cannot establish that one valid path contains them together. Use the exact check on survivors. When local choices come from a small fixed set, precompute a direction mask per symbol. Intersect it with currently allowed directions during the search. A static mask cannot capture path-specific obstacles. If preprocessing costs more than a short search, delay it until branching grows.
 

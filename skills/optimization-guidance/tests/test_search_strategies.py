@@ -74,6 +74,53 @@ def choose_count(cost, price, counts):
 
 
 class BoundaryTests(unittest.TestCase):
+    def test_new_passes_for_a_known_bracket_and_one_proposal(self):
+        for width in range(1, 34):
+            for first in range(1, width) if width > 1 else (None,):
+                counts = []
+                for cut in range(1, width + 1):
+                    left, right, calls = 0, width, 0
+                    while right - left > 1:
+                        price = first if calls == 0 else (left + right) // 2
+                        self.assertLess(left, price)
+                        self.assertLess(price, right)
+                        if price < cut:
+                            left = price
+                        else:
+                            right = price
+                        calls += 1
+                        if calls == 1:
+                            gap = right - left
+                    self.assertEqual((cut - 1, cut), (left, right))
+                    self.assertLessEqual(calls, 1 + (gap - 1).bit_length() if width > 1 else 0)
+                    counts.append(calls)
+                larger = max(first, width - first) if first else 0
+                self.assertEqual(1 + (larger - 1).bit_length() if first else 0, max(counts))
+
+    def test_java_partition_rank_and_midpoint_at_int_limits(self):
+        maximum = (1 << 31) - 1
+        lengths = (0, 1, 2, 3, (1 << 30) + 1, maximum - 1, maximum)
+        for n in lengths:
+            self.assertEqual((n + 1) // 2, n - (n >> 1))
+            for lo in lengths:
+                if lo <= n:
+                    mid = lo + ((n - lo) >> 1)
+                    self.assertEqual((lo + n) // 2, mid)
+                    self.assertTrue(lo <= mid <= n)
+                    if lo < n:
+                        self.assertLess(mid, n)
+
+    def test_signed_and_fractional_halves_need_their_own_rounding(self):
+        def truncate_half(value):
+            return -((-value) // 2) if value < 0 else value // 2
+
+        self.assertEqual(-1, truncate_half(-3))
+        self.assertEqual(-2, -3 >> 1)
+        self.assertEqual(2147483646, (-3 & 0xffffffff) >> 1)
+        maximum = (1 << 31) - 1
+        for a, b, mean in ((-1 - maximum, maximum, -0.5), (maximum, maximum, maximum), (0, 1, 0.5)):
+            self.assertEqual(mean, (a + b) / 2.0)
+
     def test_sorted_lists_and_moving_thresholds(self):
         for size in range(7):
             for keys in itertools.combinations_with_replacement(range(6), size):
@@ -148,6 +195,33 @@ class BoundaryTests(unittest.TestCase):
                     exact = choose_count(cost, price, range(size))
                     self.assertEqual(exact, choose_count(cost, price, (r, r + 1)))
                     self.assertEqual(exact, minimum(cost, price) - minimum(cost, price + 1))
+
+    def test_early_recovery_and_adjacent_prices_charge_only_new_calls(self):
+        rewards = [0, 9, 14, 17]
+        limit = 2
+
+        def probe(price):
+            return max((reward - price * count, count) for count, reward in enumerate(rewards))
+
+        known = {price: probe(price) for price in (2, 6)}
+        self.assertEqual({2: (11, 3), 6: (3, 1)}, known)
+        for need_pair, expected in ((False, [4]), (True, [4, 3])):
+            answers = known.copy()
+            left, right = sorted(answers)
+            while right - left > 1:
+                price = (left + right) // 2
+                value, count = answers[price] = probe(price)
+                if count == limit and not need_pair:
+                    break
+                if count > limit:
+                    left = price
+                else:
+                    right = price
+            self.assertEqual(expected, list(answers)[len(known):])
+            self.assertEqual(max(rewards[:limit + 1]), answers[4][0] + 4 * limit)
+            if need_pair:
+                self.assertEqual((3, 4), (left, right))
+                self.assertEqual((8, 3), answers[left])
 
     def test_adjacent_prices_with_and_without_an_interior_switch(self):
         cost = [0, 3, 3, 8, 8]
@@ -250,6 +324,40 @@ def failed_requirements(vertex, branches):
 
 
 class PathTests(unittest.TestCase):
+    def test_replacement_peak_distinguishes_shared_graph_and_overlap(self):
+        graph, layers, workspace = 13, 5, 2
+        old = graph + layers + workspace
+        for release, build, expected in ((graph + layers, graph + layers, 20),
+                                         (0, graph + layers, 38), (0, layers, 25)):
+            live = [old, old - release, old - release + build, old]
+            self.assertEqual(expected, max(live))
+
+    def test_lookup_limit_does_not_bound_retained_sets(self):
+        for depth in range(7):
+            keys = [tuple(2 * i + branch for i, branch in enumerate(path))
+                    for path in itertools.product(range(2), repeat=depth)]
+            for capacity in (0, 1, 3, None):
+                records = {}
+                for key in keys:
+                    inspected = list(itertools.islice(records, 1))
+                    self.assertLessEqual(len(inspected), 1)
+                    records[key] = False
+                    if capacity is not None and len(records) > capacity:
+                        records.pop(next(iter(records)))
+                count = 1 << depth
+                self.assertEqual(count if capacity is None else min(count, capacity), len(records))
+
+    def test_visits_and_occupied_keys_at_one_junction(self):
+        for depth in range(7):
+            forks = [(2 * i, 2 * i + 1) for i in range(depth)]
+            prefixes = list(itertools.product(*forks))
+            keys = {frozenset(path) for path in prefixes}
+            self.assertEqual(1 << depth, len(prefixes))
+            self.assertEqual(len(prefixes), len(keys))
+        orders = list(itertools.permutations(range(3)))
+        self.assertEqual(6, len(orders))
+        self.assertEqual(1, len({frozenset(path) for path in orders}))
+
     def test_walk_and_simple_path(self):
         edges = chain(4)
         self.assertEqual([{0}, {1}, {0, 3}], suffix_layers("ABXA", edges, "ABA", Counter()))

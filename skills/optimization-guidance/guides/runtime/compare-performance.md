@@ -21,6 +21,19 @@ Use the same boundary for every version. Keep internal stage timings to explain 
 
 Check [where the time went](locate-bottlenecks.md). For concurrent requests, [choose the arrival model](model-load.md) and reconcile scheduled work with completed work. For a JVM microbenchmark, [check whether the runtime can eliminate the measured operation](benchmark-java.md).
 
+### Tie each measurement to its operation
+
+Put the [guide ID beside each stage](../../SKILL.md#required-in-the-delivered-analysis). For a fresh sequential job reading `b` bytes and emitting `r` bytes, suppose input and output use a buffer of size `B`. The job builds a table of size `I` in place and keeps it through delivery. It releases the input buffer before processing. Let `S` be additional processing scratch released before delivery. All sizes count bytes. Measure times at the same boundaries for both versions.
+
+| Operation and guide | Decision and condition | Time and why | Peak memory and why |
+| --- | --- | --- | --- |
+| Prepare · `compare-performance` | Include cold start and table construction | `t₁` for startup, reading `b` bytes and building once | Up to `B + I` for the buffer and table |
+| Process · `compare-costs` | Count all passes, including retries | `t₂` for all processing on this job | Up to `I + S` after releasing the input buffer |
+| Deliver · `stream-io` | Write the complete result | `t₃` for `r` bytes and final flush | Up to `I + B` with bounded output |
+| Total · `compare-performance` | Compare completed jobs | `t₁ + t₂ + t₃` for sequential stages | Up to `I + max(B, S)` for the listed data |
+
+This example bounds application buffers only. Measure process peak separately. If the input buffer stays allocated during processing, include it in that stage too. If stages overlap, measure elapsed time directly and add simultaneously live storage.
+
 ## Vary size and distribution
 
 ```text
