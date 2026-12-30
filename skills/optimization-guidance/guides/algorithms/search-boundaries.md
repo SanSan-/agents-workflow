@@ -19,6 +19,8 @@ def first_true(lo, hi, valid):
 
 After each test the unknown region shrinks by at least half up to rounding. A domain of `D` candidates takes `O(log(D + 1))` calls costing `C` each. Add preparation and the peak scratch of one call. Bound arithmetic in the target language, including the subtraction.
 
+If one operation repeats this search on unchanged keys, [compare a moving cursor, proved rank bounds and a high-bit index](../structures/index-sorted-boundaries.md). Count the searches inside every outer probe. The right answer on a plateau depends on which side owns equality.
+
 ## Search a real boundary
 
 Use `while (right - left > EPS)` with a named positive tolerance from the contract. The example uses `1e-6` for absolute error. A fixed iteration count hides the dependence on the initial width and requested accuracy. For a relative or mixed error contract, derive the stopping threshold from that contract.

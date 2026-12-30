@@ -87,6 +87,8 @@ Look inside repeated operations before settling on a guide.
 | Two pointers move forward or a comparator looks cheap | [Find cursors that restart](guides/algorithms/avoid-prefix-rescans.md) and [count key evaluations](guides/algorithms/order-events.md#compute-an-expensive-key-once-per-ordering) |
 | A whole interval changes one total | [Derive the change in the aggregate](guides/algorithms/update-range-moments.md) before choosing a tree |
 | Similar states compete for one slot | [Test a shared continuation and certify the objective](guides/algorithms/verify-state-merges.md) |
+| Every threshold searches the same sorted lists | [Prove the order of derived keys](guides/algorithms/search-penalties.md#look-for-ordered-differences-within-a-pass) when applicable, then [reuse rank bounds and compare a high-bit index](guides/structures/index-sorted-boundaries.md) |
+| Many paths reach the same dead end or a search hits its budget | [Filter by suffix reachability and retry the unfinished start](guides/algorithms/filter-path-suffixes.md), [check grid shifts](guides/algorithms/pack-reachability.md#move-a-grid-frontier-across-word-boundaries) and [validate failure evidence](guides/algorithms/prune-search.md#keep-the-causes-of-a-failed-branch) |
 | A new event triggers a rebuild | [Classify revisions](guides/design/revise-series.md) and [separate shared reads from independent decisions](guides/systems/share-event-history.md) |
 | A batch still triggers repeated queries | [Count calls through the last consumer](guides/systems/budget-external-calls.md) |
 | A slow reader or cancelled job holds memory | [Bound subscriber lag](guides/systems/bound-subscriber-lag.md) and [check the last use of each reservation](guides/systems/bound-queues.md#release-resources-at-the-last-use) |
@@ -121,7 +123,7 @@ Inspect the final code for postfix loop updates, repeated blocks, fixed iteratio
 
 Before sending, compare the actual answer or requested file to [the required analysis](#required-in-the-delivered-analysis). Check each operation against the local template and the cited guide. Look for the initial event and the last operation in the total. Fill any missing reason, peak, total or verification. For each remaining quadratic or higher cost, check that the answer explains why the next reduction fails or exceeds the budget. For Java, account for retained storage and allocation pressure. Label GC counts and pauses as unmeasured unless observed. Distinguish a worked example from an executed test.
 
-Report evidence and any remaining uncertainty. Keep estimates separate from observations. A passing test establishes behavior on its inputs. A performance claim needs comparable measurements.
+Report evidence and any remaining uncertainty. Keep estimates separate from observations. A passing test establishes behavior on its inputs. A performance claim needs comparable measurements. [Compare the selected variant with the existing correct baseline](guides/runtime/compare-performance.md#compare-a-tuned-candidate-with-the-incumbent) over the whole operation, including setup and retries. Distinguish a record time, a reduction in work and a repeatable speedup.
 
 The [executable examples](tests/test_algorithms.py) pair correctness checks with operation counts. Run the full offline suite from this skill's directory with `python -B -X utf8 -m unittest discover -s tests` when changing these guides. Use the relevant example as a model for a test of the actual implementation.
 

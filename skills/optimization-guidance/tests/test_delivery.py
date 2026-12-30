@@ -1,5 +1,6 @@
 import unittest
 from collections import defaultdict, deque
+from statistics import median
 from threading import Event, Lock, Thread
 
 
@@ -217,6 +218,33 @@ class CompletionTests(unittest.TestCase):
 
 
 class ComparisonTests(unittest.TestCase):
+    def test_record_and_paired_runs_can_disagree(self):
+        baseline = [102, 103, 101, 102, 102]
+        candidate = [99, 108, 107, 110, 108]
+        self.assertEqual(-2, min(candidate) - min(baseline))
+        self.assertEqual(6, median(candidate) - median(baseline))
+        self.assertEqual(4, sum(new > old for old, new in zip(baseline, candidate)))
+
+    def test_charge_shared_setup_once_and_each_retry_separately(self):
+        def run(retries):
+            total = 0
+            ready = False
+            for job in range(100):
+                total += 2
+                if job >= retries:
+                    continue
+                if not ready:
+                    total += 20
+                    ready = True
+                total += 80
+            return total
+
+        self.assertEqual(200, run(0))
+        self.assertEqual(940, run(9))
+        self.assertEqual(1020, run(10))
+        self.assertLess(run(9), 100 * 10)
+        self.assertGreater(run(10), 100 * 10)
+
     def test_mix_reverses_a_win(self):
         def mean(flat, irregular):
             return (5 * flat + 15 * irregular) / (flat + irregular)
