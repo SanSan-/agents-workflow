@@ -59,6 +59,16 @@ static int clearLowBits(int x, int k) {
 
 Each operation takes constant time and space for fixed-width values. Check zero, both signs, the highest bit and full width. For example, clearing three low bits of −3 gives −8. Clearing 32 bits of an `int` gives zero.
 
+### Check every Java division
+
+Inspect the final code, including initial bounds, loop bodies, helpers, index calculations and return values. Find each division by a constant power of two, including compound assignments. Determine the promoted operand type, its **value range at that point**, and the required rounding.
+
+- For a nonnegative integer divided by a representable positive `2^k`, use `x >>> k`. If `0 ≤ lo ≤ hi`, the gap is nonnegative. Write `lo + ((hi - lo) >>> 1)`. To round half of a nonnegative length up, use `n - (n >>> 1)`. This still works at `Integer.MAX_VALUE`.
+- If a negative odd input is possible, retain Java integer division when the contract truncates toward zero. For example, `-3 / 2` is `-1`, `-3 >> 1` is `-2`, and `-3 >>> 1` is positive. For floor division by two on signed integers, `x >> 1` gives the required rounding.
+- A fractional mean of two `int` values needs `((long) a + b) / 2.0`. Widen before adding. A shift loses the half unit. Keep floating-point calculations, non-power-of-two divisors and formulas in other languages under their own arithmetic rules.
+
+Check the final expression with zero, an odd value, a value near overflow and a negative odd value wherever the input permits it. For a binary search, also check that the update still shrinks the [search interval](../algorithms/search-boundaries.md#partition-two-sorted-arrays). Treat the change as a coding convention unless a benchmark establishes a speed difference.
+
 ## Start with the existing implementation
 
 Check the project's utilities, data structures, and local naming before adding code. Verify whether indexes are inclusive, a rank is one-based, an update adds or assigns, a query mutates state, and a buffer can be shared. Respect the current interface and error behavior.

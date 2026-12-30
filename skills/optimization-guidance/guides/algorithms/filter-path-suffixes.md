@@ -60,11 +60,51 @@ Keep immutable label data for the graph version, layers for the oriented pattern
 For a graph of `n` vertices and `e` edges, fixed alphabet and constant degree bound `Δ`, reading and grouping cost `O(n + e)` time and storage. Count `O(L)` for reading the pattern and its counts. For `f` starts and an expansion budget `K` the first search costs `O(f + ΔK)` time with an occupancy set and `O(L)` stack frames.
 
 - **Layers.** Scanning adjacency lists for each of `y ≤ L` built layers costs `O(y(n + e))`. For a regular grid with `b` words per layer, [shift the frontier in both directions](pack-reachability.md#move-a-grid-frontier-across-word-boundaries). This costs `O(yb)` after label masks are ready. Building masks for `σ` labels takes `O(n + σb)` once per graph version that needs them. Creating a zeroed `L × b` buffer costs `O(Lb)` even when the first layer fails.
-- **Exact search.** With constant-time membership, `Q` calls inspect up to `ΔQ` moves. On a four-neighbor grid without immediate returns, each start has at most four first steps and three choices thereafter, so `Q = O(f · 3^(L−1))`. A table indexed only by vertex and depth would merge different occupied sets. Storing the full set in the key can itself require exponentially many states. If each call checks or combines `b` words of failure evidence, add `O(bQ)` at bounded degree.
+- **Exact search.** With constant-time membership, `Q` calls inspect up to `ΔQ` moves. On a four-neighbor grid without immediate returns, each start has at most four first steps and three choices thereafter, so `Q = O(f · 3^(L−1))`. If each call checks or combines `b` words of failure evidence, add `O(bQ)` at bounded degree.
 - **Delivery.** Return one Boolean in constant time or copy `L` vertex IDs for a witness. Include all requested witnesses if the caller needs enumeration. A Boolean success cannot end that search.
 
 **Total for a grid.** For one pattern using fresh buffers, bounded degree, fixed alphabet and no failure cache, the fallback case takes `O(n + L + f + K + Lb + Q)` time including input, building the masks, initializing layers and outputting at most one path. Peak storage is `O(n + L + Lb)` for the grid, search path and retained layers. Two rows cost `O(b)` when only testing walk existence. Backtracking reads multiple depths, so discarding rows requires a reconstruction plan. Count any failure cache separately.
 
-Over multiple patterns, count the graph build once per version, the initial search for each pattern and fallback work only on interrupted patterns. Account for revisiting the interrupted start. Measure the fallback fraction and its conditional work against direct search and always building layers. A length-based budget is a tuning parameter. Check easy positives, an early empty layer, an all-layers-survive failure and a valid route discovered on retry.
+### Count builds and checks separately
+
+Suppose requests arrive in version order, each graph has a reliable version ID and the current graph stays resident. Graph preparation (`filter-path-suffixes`) runs once per version because later requests reuse its adjacency lists. Version validation (`filter-path-suffixes`) runs once per request because even a hit must identify the graph. A pattern change can invalidate the suffix layers while leaving the graph intact.
+
+For `v` versions and `q` requests, preparation (`filter-path-suffixes`) costs `vB` if each build costs `B`. Validation (`filter-path-suffixes`) costs `qH` if each check costs `H`. With eviction or out-of-order requests, charge actual builds including reloads. For example, a cache holding only the latest graph (`filter-path-suffixes`) builds three times for versions A, B, A despite there being only two distinct versions.
+
+Suppose each graph takes `G` words, its suffix layers take `L` words, and the same `W` words of scratch space stay live. For equally sized versions, count what coexists at the instant of replacement.
+
+| Case and guide | Peak live words | Reason |
+|---|---|---|
+| Release before rebuilding · `filter-path-suffixes` | `G + L + W` | The old graph and layers have no remaining readers |
+| Keep both until publication · `filter-path-suffixes` | `2(G + L) + W` | Both complete versions coexist with one workspace |
+| Replace only the layers · `filter-path-suffixes` | `G + 2L + W` | The old and new layers share one graph until publication |
+
+Count the initial search for each pattern and fallback work only on interrupted patterns. Account for revisiting the interrupted start. Measure the fallback fraction and its conditional work against direct search and always building layers. A length-based budget is a tuning parameter. Check easy positives, an early empty layer, an all-layers-survive failure and a valid route discovered on retry.
+
+### Count retained states separately
+
+Two prefixes can reach the same vertex at the same depth but leave different vertices free. A key containing only the vertex and depth can therefore reuse a failure on a valid route. For a fixed graph and pattern, include the occupied set unless a smaller key is proved sufficient.
+
+Consider `d` consecutive forks. At each fork choose one of two fresh vertices with the required label. Both lead to the next junction. Enumerate all prefixes up to the last junction.
+
+Search (`filter-path-suffixes`) reaches the last junction through `2^d` prefixes because the choices are independent. Memoization (`filter-path-suffixes`) retains `2^d` distinct keys there if it records every occupied set, since the chosen vertex at each fork identifies that choice.
+
+Cache storage (`filter-path-suffixes`) adds `Θ(c(b + 1))` words at peak for `c` simultaneously live entries with `b` words per set and constant metadata per entry. Count the other live buffers at that point too. Visits can outnumber keys when different orders reach the same set. A bounded cache can evict entries and repeat work. Report the visit count and the retained keys under their own labels even in a short paragraph.
+
+For the final junction above, suppose the table stores only those final keys, with one status word per key. Exclude allocator overhead. Assume a full traversal and a cache that fills before replacing any entry.
+
+| Case and guide | Retained words | Reason |
+|---|---|---|
+| Keep every final key · `filter-path-suffixes` | `2^d(b + 1)` | All distinct sets coexist even after the recursion unwinds |
+| Keep at most `m` final keys · `filter-path-suffixes` | `min(m, 2^d)(b + 1)` | Each live entry pays for one full set and its status |
+
+Include the cost of a rejected alternative in the comparison, even in a short answer. For example, for the forks above with no merging of occupied sets, write these as separate claims.
+
+- Traversal (`filter-path-suffixes`) can take exponential time because every sequence of choices reaches the last junction.
+- Storing every set (`filter-path-suffixes`) can require exponential space because each sequence leaves a different set occupied.
+
+The second claim concerns a different algorithm. A label on traversal alone leaves its storage trade-off unclear.
+
+If storage is reserved up front, charge the allocated capacity. Derive the number of different sets again when two orders can reach the same set.
 
 **Verify** [the search against enumeration](../../tests/test_search_strategies.py) with zero, intermediate and ample budgets. Check a later sibling, a later start, directed edges and state restoration between calls.

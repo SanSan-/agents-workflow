@@ -18,22 +18,30 @@ Start when you can still change how the work is done. Apply this to the whole re
 
 ## Required in the delivered analysis
 
-**Include the following in the solution itself, even for short chat answers, fixes and SQL.** Use the table below or equivalent compact sentences. Each distinct cost needs an operation, its exact guide ID from the catalog, a decision and condition, a time bound with the work counted, and a peak-space bound with the live data counted. Relate each ID to what you actually used or rejected. Group operations with the same rationale within a stage. Keep preparation, processing and delivery visible. End with a separate whole-workload total for both bounds and a check with an expected result.
+**Include the following in the solution itself, even for short chat answers, fixes and SQL.** Use the table below or equivalent compact sentences. Put the operation and the exact ID of a guide you read **in the same row or sentence**. State the decision, its condition, the work counted and the data live at the peak. Do this for preparation, processing, delivery and the whole-workload total. Repeat the ID where it applies, even when delivery only returns one value. Cite the guide supporting the combined bound in the total. Group operations only when the same rationale covers them. For different decisions, pair each with its own ID. Give a fallback its own labeled row or sentence with its trigger and the combined time and peak space. End with a check and its expected result.
+
+### Write one row per case
+
+Start each estimate with **operation or condition · `guide-id`**, then give the cost and its reason. A change in the stopping rule, retention policy or buffer lifetime starts another row, even for zero work. Repeat the ID in that row. Keep time and live memory for the same case together. In prose, put the ID in the sentence that gives the estimate. For a detached formula, label its introduction. A heading or the previous sentence cannot supply the ID.
+
+**Keep cost claims in the comparison.** Include a row for an alternative you reject and a row for any special case you discuss, such as holding a parameter fixed. “May need exponential space” is a cost claim even without a formula. In the closing explanation, give the reason for the decision and refer to the rows. Move any new bound into a labeled row before sending. If the requested format requires prose, use one self-contained sentence per estimate.
+
+Before sending, read each cost claim on its own, including text outside the table. If an estimate repeats, refer to its labeled row. Check [each route and saving](guides/design/filter-candidates.md#price-the-filter), [visits and storage limits](guides/algorithms/prune-search.md#separate-the-number-of-calls-from-the-work-per-call), [retained keys and their size](guides/algorithms/filter-path-suffixes.md#count-retained-states-separately) and [each stopping rule](guides/algorithms/search-penalties.md#count-new-passes-for-each-stopping-rule) where applicable.
 
 | Operation and guide | Decision and condition | Time and why | Peak memory and why |
 |---|---|---|---|
 | Prepare · `prefix-queries` | Read n fixed values and build prefix sums | `O(n)` for one pass | `O(n)` for n + 1 sums |
 | Process · `prefix-queries` | Read q ranges and subtract two entries per range | `O(q)` for q pairs of reads | `O(n)` for the index and one range |
 | Deliver · `stream-io` | Emit one fixed-width answer per range | `O(q)` for q writes | `O(n)` for the live index and a bounded buffer |
-| Total for one fixed input | Rebuild if the input changes | `O(n + q)` for one build, q queries and q writes | `O(n)` for one shared index and bounded buffers |
+| Total · `prefix-queries` | Rebuild if the input changes | `O(n + q)` for one build, q queries and q writes | `O(n)` for one shared index and bounded buffers |
 
 For `[2, 3, 5]`, the half-open range `[1, 3)` must return `10 − 2 = 8`.
 
 If a stage still takes quadratic time or worse, **include a sentence in the answer** explaining which further reduction you checked and what blocks it. Give a concrete counterexample, dependency, space cost or output bound. If the reduction works within the contract, use it. Counting the pairs visited by one algorithm only bounds that algorithm. State when a faster solution remains an open question.
 
-For reuse, cover the first build, hit validation, update, invalidation and full rebuild or repeat search. Specify how often each occurs. Include old and new versions if they coexist. Express unknown costs with named parameters. Show the crossover when preprocessing or a representation only pays off with reuse.
+For reuse, cover the first build, hit validation, update, invalidation and full rebuild or repeat search. Label [how often each occurs](guides/algorithms/filter-path-suffixes.md#count-builds-and-checks-separately). Phrases such as “once per version” and “on each request” are estimates too. Cite the guide for each frequency beside its operation. Include old and new versions if they coexist. Express unknown costs with named parameters. Show the crossover when preprocessing or a representation only pays off with reuse.
 
-**Short answers about existing systems.** Use four compact rows in the user's language. Each row needs both time and peak space with a reason. Combine identical estimates within a row.
+**Short answers about existing systems.** Use four compact rows in the user's language. Each row needs its own operation and guide ID, time and peak space with a reason. Combine identical estimates within a row.
 
 1. **Prepare.** Start at the event named by the user. Identify the first call that obtains, validates or builds the working data. A helper that accepts a ready collection can hide a fresh build in its caller. Exclude the build only if the request supplies the collection as input. Include asynchronous producers.
 2. **Process.** Count work per update, hit, miss and rebuild. Check which objects can actually survive until the next event.
@@ -42,14 +50,24 @@ For reuse, cover the first build, hit validation, update, invalidation and full 
 
 Before sending, match the first row to the starting event in the request. If they differ, add the missing producer even for a brief read-only answer.
 
-For example, suppose u changes cost A each to validate and update, r of them require an additional rebuild costing R, and returning k records costs O(k). With K records returned in all, total time is O(uA + rR + K). Count any initial build separately. If an index of size S stays live while its replacement of size S and workspace W are built, rebuilds peak at 2S + W. If reads occur later and return at most k records at once, the combined peak is max(2S + W, S + k). Add overlapping readers when they can coexist with a rebuild. Derive the counts from the actual control flow.
+Suppose each of `u` changes costs `A` to validate and apply, `r` of them trigger an extra rebuild at cost `R`, and the reader returns `K` records in all, at most `k` at a time. Each index takes `S` words and construction needs `W` extra words. Readers run after construction.
+
+| Case and guide | Estimate | Reason |
+|---|---|---|
+| Work after initial construction · `defer-index-construction` | `O(uA + rR + K)` | Charge one update per change, only the actual rebuilds and one write per returned record |
+| Rebuild · `defer-index-construction` | `2S + W` words | Keep the old index until the replacement is ready |
+| Read · `defer-index-construction` | Up to `S + k` words | Return a batch alongside one live index |
+| Peak across both phases · `defer-index-construction` | `max(2S + W, S + k)` words | The largest batch and the rebuild never overlap |
+
+Charge the initial build if it falls inside the request. Include concurrent readers if they can overlap with construction.
 
 **Keep the decision criteria in brief answers.** When observations are missing, state what to measure and which conclusion remains open.
 
+- For a preliminary check before exact work, look up `filter-candidates`. **Show the [all-pass comparison](guides/design/filter-candidates.md#check-when-every-candidate-passes) in the answer**, even when only typical pass rates were supplied. Use [three labeled rows](guides/design/filter-candidates.md#show-both-bills-together) for direct cost, screened cost and the difference with the winner or tie. Compare the supplied count and greatest feasible count side by side. Keep unknown prices symbolic. A crossover alone leaves this check open. Keep a requested price comparison together. Unless the user limits the entire answer, follow it with [four short rows on time and peak space](guides/design/filter-candidates.md#separate-the-bill-from-the-computation).
 - For [latency diagnosis](guides/runtime/locate-bottlenecks.md#check-the-limiting-resource), relate utilization and queues to errors, rejections, timeouts and the retries they trigger in the same interval. Compare at like offered load.
 - For [database pool sizing](guides/sql/pool-connections.md#choose-a-working-pool-size), distinguish the rollout ceiling, mean occupancy and working size. Explain how acquisition waits, hold times, lock waits, timeouts and useful throughput determine the choice.
 
-For a tight word limit shorten the prose and group identical bounds. For example, one processing row can say “Copying k cells (`optimize-hot-loops`) takes O(k) time and O(1) auxiliary space for the cursors. The existing n-cell array sets the O(n) live peak. Overlap requires the correct copy direction.” Follow explicit output restrictions such as code only. Perform the analysis internally when the requested format excludes it. Do not repeat material already delivered in a requested file.
+For a tight word limit shorten the prose and group identical bounds. For example, one processing row can say “Copying k cells (`optimize-hot-loops`) takes O(k) time and O(1) auxiliary space for the cursors. Live storage (`optimize-hot-loops`) peaks at O(n) due to the existing array. Overlap requires the correct copy direction.” Follow explicit output restrictions such as code only. Perform the analysis internally when the requested format excludes it. Do not repeat material already delivered in a requested file.
 
 ## Primary workflow
 
@@ -111,7 +129,7 @@ For each viable approach, define independent sizes and check the following two b
 - **Time.** Count calls × work per call, including setup, retries, updates, queries and output. Sum across stages. Explain amortization, expected costs and worst-case fallbacks where they differ. For parallel work distinguish total work from the longest dependency chain.
 - **Peak memory.** Count the simultaneously live inputs, output, indexes, temporary arrays, recursion and concurrent copies. Identify auxiliary space separately. Take the maximum across disjoint lifetimes, add overlapping peaks and count shared storage once. Distinguish cumulative allocation from live data. For Java, identify the allocations that could trigger collections. Only measured counters establish GC frequency or pauses.
 
-For example, answering `q` range sums by scanning up to `n` elements per query takes `O(nq)` time and one accumulator. On immutable data, one addition per item builds `n + 1` prefix values. Two reads and a subtraction per query give `O(n + q)` time and `O(n)` extra space. Streaming answers avoids retaining another `q` values. Point updates can invalidate an entire suffix, so revisit the choice when writes occur.
+Scanning for `q` range sums (`prefix-queries`) takes `O(nq)` time for up to `n` visits per query and one accumulator. On immutable data, prefix sums (`prefix-queries`) take `O(n + q)` time and `O(n)` extra space for `n + 1` entries, one addition per item and two reads per query. Streaming (`stream-io`) avoids storing another `q` answers. Point updates can invalidate an entire suffix, so revisit the choice when writes occur.
 
 Prefer a correct design that improves a target metric without violating another constraint. For trade-offs, calculate where the choice changes. Preserve a simpler version when a proposed specialization has no substantiated benefit.
 
@@ -119,9 +137,9 @@ Prefer a correct design that improves a target metric without violating another 
 
 Check the result against an independent reference, a boundary case, and a case that breaks the shortcut. Where possible, preserve a focused regression test for the expensive behavior. Count calls, state visits, copies or allocations on a deterministic example when they capture the intended improvement. Use [representative arrival patterns](guides/runtime/model-load.md) for load claims. Follow [Compare performance](guides/runtime/compare-performance.md) for timing, memory, and workload checks. If quadratic or greater cost remains, name the operation, the reductions considered, and the lower bound or limiting trade-off. Distinguish an open question from a proved limit.
 
-Inspect the final code for postfix loop updates, repeated blocks, fixed iteration counts in real searches, swaps that can alias and shifts that change rounding or width. Check both increment and decrement directions. Keep index changes outside swaps. Verify the same rules in examples.
+Inspect the final code for postfix loop updates, repeated blocks, fixed iteration counts in real searches, swaps that can alias and shifts that change rounding or width. Check both increment and decrement directions. Keep index changes outside swaps. Verify the same rules in examples. For Java, [check each division in the final listing](guides/runtime/optimize-hot-loops.md#check-every-java-division), including helpers and return expressions. Use `>>>` for nonnegative integer division by a representable positive power of two. Preserve signed rounding and fractional results.
 
-Before sending, compare the actual answer or requested file to [the required analysis](#required-in-the-delivered-analysis). Check each operation against the local template and the cited guide. Look for the initial event and the last operation in the total. Fill any missing reason, peak, total or verification. For each remaining quadratic or higher cost, check that the answer explains why the next reduction fails or exceeds the budget. For Java, account for retained storage and allocation pressure. Label GC counts and pauses as unmeasured unless observed. Distinguish a worked example from an executed test.
+Before sending, compare the actual answer or requested file to [the required analysis](#required-in-the-delivered-analysis). Check the conclusion first. Look for new bounds in the second sentence of a bullet or paragraph. Then scan the opening comparison, cost rows, output, totals and fallbacks. Would each estimate still identify its guide if quoted alone? Add any missing local ID and check that the cited guide actually supports the operation. Check each operation against the local template. Look for the initial event and the last operation in the total. Fill any missing reason, peak, total or verification. For each remaining quadratic or higher cost, check that the answer explains why the next reduction fails or exceeds the budget. For Java, account for retained storage and allocation pressure. Label GC counts and pauses as unmeasured unless observed. Distinguish a worked example from an executed test.
 
 Report evidence and any remaining uncertainty. Keep estimates separate from observations. A passing test establishes behavior on its inputs. A performance claim needs comparable measurements. [Compare the selected variant with the existing correct baseline](guides/runtime/compare-performance.md#compare-a-tuned-candidate-with-the-incumbent) over the whole operation, including setup and retries. Distinguish a record time, a reduction in work and a repeatable speedup.
 

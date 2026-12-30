@@ -56,4 +56,14 @@ For rank `k` counted from one, let `i` values come from the shorter array `A` an
 
 Every adjustment eliminates half the remaining cuts. With random access the cost is `O(log(min(n,m) + 2))` time and `O(1)` space. For an even median also use the right minimum and avoid overflow in the average.
 
+For Java, apply the [integer division check](../runtime/optimize-hot-loops.md#check-every-java-division) to the initial rank and every midpoint. With nonnegative bounds and a combined length `n` that fits in an `int`, these expressions preserve the cut and the fractional result.
+
+```java
+int rank = n - (n >>> 1);
+int mid = lo + ((hi - lo) >>> 1);
+double average = ((long) leftMax + rightMin) / 2.0;
+```
+
+The rank is the ceiling of half the length. The midpoint rounds down. The last expression is only for an even, nonempty input with two `int` neighbors. For `n = 2_147_483_647` the rank is `1_073_741_824`. The mean of the minimum and maximum `int` values is `-0.5`. Check [rounding and overflow](../../tests/test_search_strategies.py) independently.
+
 **Fallback.** A linked list can spend linear time just reaching a midpoint. Use a merge cursor if access is sequential. Validate equal values across the cut, one empty input, forbidden ranks, and the first and last possible cuts.

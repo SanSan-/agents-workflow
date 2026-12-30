@@ -231,6 +231,35 @@ def select_gap(gaps, minimum_middle):
 
 
 class CandidateTests(unittest.TestCase):
+    def test_signed_saving_at_observed_count_tie_and_full_passage(self):
+        for passed, remaining, expected in ((5, 10, 10), (6, 10, 0), (10, 10, -40),
+                                             (10, 4, 20), (0, 10, 60)):
+            screened = 20 + sum(2 + (remaining if i < passed else 0) for i in range(10))
+            self.assertEqual(expected, 10 * 10 - screened)
+
+    def test_screening_cost_including_no_rejections(self):
+        for survivors in range(11):
+            gaps = [(6, 2), (3, 1)] * (survivors // 2) + [(3, 1)] * (survivors & 1)
+            gaps += [(4, 4)] * (10 - survivors)
+            winner, calls = select_gap(iter(gaps), 4)
+            self.assertEqual((2, 0) if survivors >= 2 else None, winner)
+            self.assertEqual(survivors, calls)
+            filtered = 20 + 2 * len(gaps) + 10 * calls
+            direct = 10 * len(gaps)
+            self.assertEqual(10 * (survivors - 6), filtered - direct)
+            if calls == len(gaps):
+                self.assertEqual((140, 100), (filtered, direct))
+                self.assertEqual(40, filtered - direct)
+
+    def test_screening_can_change_the_remaining_work(self):
+        gaps = [(6, 2), (3, 1)]
+        winner, calls = select_gap(iter(gaps), 4)
+        self.assertEqual((2, 0), winner)
+        self.assertEqual(len(gaps), calls)
+        direct = 10 * len(gaps)
+        for remaining, delta in ((12, 8), (8, 0), (5, -6)):
+            self.assertEqual(delta, 2 * len(gaps) + remaining * calls - direct)
+
     def test_streamed_choice_matches_full_evaluation(self):
         pairs = list(itertools.product(range(-1, 8), repeat=2))
         for inputs in (pairs, pairs[::-1], [(7, 3), (7, 3)], [(5, 0), (4, 4)], [(3, 1), (6, 2)]):

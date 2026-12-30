@@ -30,7 +30,32 @@ Union the requirements of **all** failed choices and remove `v`. Every visit to 
 
 Reuse a record only for the same input version, direction, remaining pattern, vertex and other state affecting legality. Empty `B` then proves unconditional failure for that key. If extra occupied vertices can unlock moves, the subset test is unsound. Use exact state equality or recompute.
 
-For `b` words per set and bounded degree, a subset check and the unions cost `O(b)` per call. Retaining `c` records costs `O(cb)` words plus keys. Add `O(db)` for independent scratch at depth `d` if live. Eviction can cost recomputation. It must never expose a different key's proof. [Test blocked alternatives and reuse](../../tests/test_search_strategies.py) with one obstacle added and one removed.
+Eviction can cost recomputation. It must never expose a different key's proof. [Test blocked alternatives and reuse](../../tests/test_search_strategies.py) with one obstacle added and one removed.
+
+## Separate the number of calls from the work per call
+
+Count visits including misses, retries and work after eviction. Give the growth claim its own guide ID even in prose outside the cost table. For example, assume fixed-size keys, bounded degree and one record checked per call.
+
+- Mask operations (`prune-search`) take `O(w)` per call for `w` words per set, or `O(qw)` over `q` calls.
+- Search growth (`prune-search`) can still be exponential when no prefix can be rejected or merged, since a full binary traversal through `d` decisions visits `2^(d + 1) − 1` nodes. Depth-first search keeps one active path. Count retained records separately.
+
+A lookup limit and a retention limit have different effects. Suppose `q` calls generate `u` distinct records. A lookup inspects at most `h` of them. Each record and each active frame owns a `w`-word mask with constant metadata, where `w ≥ 1`. Assume at most `d + 1` simultaneous frames, constant overhead per insertion and storage that grows on demand.
+
+| Case and guide | Bound | Reason |
+|---|---|---|
+| Inspect a limited number · `prune-search` | `O(q(h + 1)w)` work | Each call builds a mask and checks at most `h` masks, even if more are stored |
+| Evict at capacity `c` · `prune-search` | `O((min(c, u) + d + 1)w)` peak words | At most `c` records coexist with the active path |
+| Retain all distinct records · `prune-search` | `Θ(uw)` retained words | Every distinct record remains live regardless of the lookup limit |
+| Include the active path without eviction · `prune-search` | `O((u + d + 1)w)` peak words | The live records and frames may overlap |
+
+If you specialize a bound, put the result beside the general case. For example, suppose a full binary traversal to depth `d` records one distinct mask at every node. Keep `h` fixed.
+
+- Fixed capacity (`prune-search`) leaves `Θ((d + 1)w)` peak words for the stack and the bounded table, since the stack reaches depth `d`.
+- No eviction (`prune-search`) takes `Θ(2^d w)` peak words because all distinct masks survive even with one record inspected per lookup.
+
+For a capped table, include visits repeated after eviction in `q`. If uninspected duplicate records can be inserted, count stored copies rather than distinct keys.
+
+This counts the work of that traversal. To justify merging states, prove that the discarded history cannot change a continuation. The tree size alone cannot rule out another algorithm.
 
 ## Split independent choices
 
@@ -40,6 +65,6 @@ Let `H = 2^ceil(n/2)`. With expected constant-time hashing, work and peak storag
 
 ## Fallback and verification
 
-If rejection keys almost never repeat, use direct search or enable caching only after branching grows. A search of depth `d` and branching factor `b > 1` can still visit `O(b^d)` nodes. Add per-node work, depth, and retained failure entries separately.
+If rejection keys almost never repeat, use direct search or enable caching only after branching grows. For a fixed branching limit `b > 1`, one exhaustive traversal (`prune-search`) visits at most `1 + b + … + b^d` nodes through depth `d`. Combine its cost with any earlier attempt and count retained entries that stay live during the retry.
 
 Check small exhaustive instances, one blocked route beside a valid one, a cache hit after an extra obstacle, and a cache miss after an obstacle is removed.
