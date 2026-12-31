@@ -26,7 +26,7 @@ Round to an interior candidate on the allowed grid. A third winner may lie above
 
 If counts coincide, the probe is outside the bracket, or the previous probe removed less than half the interval, bisect. Ensure each iteration removes a candidate. Protect products and differences from overflow.
 
-**Cost.** Every two probes at least halve the remaining candidates up to rounding. For `D` integer prices and pass cost `C`, allow `O(C log(D + 1))` time plus setup. Reuse one pass buffer and keep the bracket in constant space.
+**Search cost** (`search-penalties`) is `O(C log(D + 1))` time plus setup for `D` integer prices and pass cost `C`, since every two probes at least halve the remaining gap up to rounding. Search storage (`search-penalties`) consists of one reusable pass buffer and a constant-size bracket.
 
 **Verify** flat regions, skipped counts, equality at the limit, extreme prices, and tiny cases against exact count tables.
 
@@ -61,7 +61,20 @@ For a value-only query, suppose an exact pass costs `C` time and `S` live words 
 | Total · `search-penalties` | Return one optimum | `O(C log(D + 1))` including the endpoints | `O(S + 1)` with sequential passes |
 | Fallback total · `search-penalties` and `compare-costs` | If recovery is unproved, run an exact solver costing `E` time and `M` live words | `O(C log(D + 1) + E)` for the search followed by that solver | `O(max(S, M) + 1)` if scratch is released between them |
 
-Include the shared input once in each stage’s live set. If the first solver keeps a separate buffer of `B` words throughout the second, the fallback peak becomes `O(max(S, M + B) + 1)` (`compare-costs`). Returning chosen objects can require another pass and storage for the witness. Use the [same per-operation attribution](../../SKILL.md#required-in-the-delivered-analysis) for an estimate written below the table.
+### Count all calls and check buffer lifetimes
+
+Keep the total call count and each live set in [labeled rows](../../SKILL.md#write-one-row-per-case). Suppose both endpoints were computed for this request. Let `q` count subsequent price calls. Let `E` and `M` denote the exact solver's time and peak words. Each stage includes the shared input once. Let `B` be the part of the price scratch that can survive into the exact solver, separate from its `M` words. Ignore constant control state.
+
+| Pass accounting and guide | Time or live words | Why |
+| --- | --- | --- |
+| All price calls · `search-penalties` | `2 + q` | Count each endpoint once, even if the first interior proposal succeeds |
+| Price stage · `search-penalties` | `(2 + q)C` time and `S` words | Sequential calls reuse the same scratch |
+| Exact stage after release · `search-penalties` | `E` time and `M` words | The price scratch is gone |
+| Exact stage with retained scratch · `search-penalties` and `compare-costs` | `E` time and `M + B` words | The retained buffer coexists with the exact solver |
+| Combined after release · `search-penalties` | `(2 + q)C + E` time and `max(S, M)` words | Add sequential work and take the larger live set |
+| Combined with retained scratch · `search-penalties` and `compare-costs` | `(2 + q)C + E` time and `max(S, M + B)` words | Only the retained part overlaps |
+
+If the caller supplies the endpoints, charge only the new calls to the request. Include a zero-price check only if it was actually run and has not already been counted. For a witness, add a row for any reconstruction pass and the storage it retains. Keep the explanation of why recovery works separate from these costs.
 
 ## Look for ordered differences within a pass
 
@@ -79,7 +92,7 @@ For `A = [0, 3, 3, 8, 8]` the adjacent increments alternate, but `D = [3, 5, 5]`
 
 **Counterexample.** For `A = [0, 3, 5, 6, 12, 12]` the two lists `[5, 7]` and `[3, 6]` are ordered separately, but `D = [5, 3, 7, 6]` is unsorted. At `p = 4` counting the one qualifying difference would suggest counts 1 and 2. Both score 2, while counts 0 and 3 score 0. Search each parity separately when only that order holds. If neither order holds, use the exact optimizer.
 
-With constant-time access, compute each difference from two entries in a wide type. One list needs `O(log(t + 1))` time and constant scratch per price. For repeated probes, [narrow the rank interval](../structures/index-sorted-boundaries.md) within each list. Sum over lists and probes, including index construction, merging boundary states and output. Test [ties and noninterleaving sequences](../../tests/test_search_strategies.py) against exhaustive scoring.
+With constant-time access, compute each difference from two entries in a wide type. One list (`search-penalties`) needs `O(log(t + 1))` time and constant scratch per price. For repeated probes, [narrow the rank interval](../structures/index-sorted-boundaries.md) within each list. Sum over lists and probes, including index construction, merging boundary states and output. Test [ties and noninterleaving sequences](../../tests/test_search_strategies.py) against exhaustive scoring.
 
 ## Recover a count from adjacent prices only after proving the slope
 

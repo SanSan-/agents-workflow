@@ -232,6 +232,66 @@ class LookupTests(unittest.TestCase):
         self.assertEqual(1, len(estimates))
         self.assertIn("`compare-costs`", estimates[0])
 
+    def assert_cost_rows(self, key, header, expected):
+        page = (ROOT / self.entries[key].path).read_text(encoding="utf-8")
+        tables = [block for block in page.split("\n\n") if block.startswith("| " + header + " |")]
+        self.assertEqual(1, len(tables), header)
+        rows = tables[0].splitlines()[2:]
+        self.assertEqual(len(expected), len(rows))
+        for row, (operation, expressions) in zip(rows, expected):
+            with self.subTest(guide=key, operation=operation):
+                label, cost, reason = (cell.strip() for cell in row.strip("|").split("|"))
+                self.assertTrue(label.startswith(operation), label)
+                self.assertIn(key, label.split("`")[1::2])
+                self.assertTrue(reason)
+                for expression in expressions:
+                    self.assertIn(expression, cost.split("`")[1::2])
+
+    def test_saved_passes_and_live_buffers_have_separate_labels(self):
+        self.assert_cost_rows("search-penalties", "Pass accounting and guide", [
+            ("All price calls", ["2 + q"]),
+            ("Price stage", ["(2 + q)C", "S"]),
+            ("Exact stage after release", ["M"]),
+            ("Exact stage with retained scratch", ["M + B"]),
+            ("Combined after release", ["(2 + q)C + E", "max(S, M)"]),
+            ("Combined with retained scratch", ["(2 + q)C + E", "max(S, M + B)"]),
+        ])
+
+    def test_cache_frequency_and_unit_cost_are_explicit(self):
+        self.assert_cost_rows("prune-search", "Lookup schedule and guide", [
+            ("On every visit", ["z = q", "O(q(1 + hw))"]),
+            ("Only at the start", ["z = 1", "O(1 + hw)"]),
+            ("Only at selected nodes", ["0 ≤ z ≤ q", "O(z(1 + hw))"]),
+            ("Retry without lookups", ["z = 0"]),
+        ])
+
+    def test_search_assumptions_and_lookup_limits_have_separate_labels(self):
+        self.assert_cost_rows("prune-search", "Assumption and guide", [
+            ("Insert or evict", ["O(1)", "O(w)"]),
+            ("Visit without the journal", ["t", "t = Θ(1)"]),
+            ("At most one insert per visit", ["u ≤ q"]),
+            ("Inspect one record without eviction", ["h = 1", "Θ(uw)"]),
+            ("Active frames", ["O((d + 1)w)"]),
+        ])
+
+    def test_tree_size_and_retry_peaks_have_separate_labels(self):
+        self.assert_cost_rows("prune-search", "Traversal and guide", [
+            ("Full tree", ["N(d) = (b^(d + 1) − 1) / (b − 1)"]),
+            ("Single chain", ["N(d) = d + 1"]),
+            ("Both attempts", ["v + N(d)"]),
+            ("Release before retry", ["max(P, R)"]),
+            ("Keep the journal", ["max(P, R + J)"]),
+        ])
+
+    def test_competing_means_and_margins_have_separate_labels(self):
+        self.assert_cost_rows("compare-performance", "Comparison and guide", [
+            ("Incumbent mean", ["10f + 10(1 − f) = 10"]),
+            ("Candidate mean", ["5f + 15(1 − f) = 15 − 10f"]),
+            ("Time difference", ["5 − 10f", "−2.5", "−25%"]),
+            ("Irregular job", ["15 − 12 = +3", "+25%"]),
+            ("Memory limit", ["72 − 64 = +8", "+12.5%"]),
+        ])
+
     def test_cli_returns_the_requested_articles(self):
         keys = ["revise-series", "share-event-history", "budget-external-calls"]
         result = json.loads(run_cli("search", "replace last sample"))
